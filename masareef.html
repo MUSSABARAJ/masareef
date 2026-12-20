@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصاريفي · Masareef</title>
+<style>
+  :root{
+    --bg:#0f1720; --card:#1a2430; --card2:#222f3e; --line:#2c3a4a;
+    --txt:#eef3f8; --mut:#9fb0c0; --acc:#28c0a8; --acc2:#3a8ee6;
+    --elec:#f5b301; --water:#3a8ee6; --fuel:#e8604c; --net:#28c0a8; --food:#6cc24a; --custom:#a56cf0;
+    --warn:#e8604c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--txt);
+       line-height:1.5;padding-bottom:90px;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.25rem}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));
+        display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+  .langsel{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:20px;
+        padding:8px 12px;font-size:.85rem;font-weight:600;font-family:inherit;cursor:pointer;max-width:170px}
+
+  .hero{background:linear-gradient(135deg,#1a2430,#20304080);border:1px solid var(--line);
+        border-radius:18px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+  .hero .lbl{color:var(--mut);font-size:.85rem;margin-bottom:4px}
+  .hero .big{font-size:2.3rem;font-weight:800;letter-spacing:-1px}
+  .hero .cur{font-size:1rem;color:var(--mut);font-weight:600}
+  .hero .mo{position:absolute;top:18px;inset-inline-end:18px;color:var(--mut);font-size:.82rem;
+        background:#0f172088;padding:4px 10px;border-radius:12px;border:1px solid var(--line)}
+  .delta{font-size:.85rem;margin-top:6px;font-weight:600}
+  .up{color:var(--warn)} .down{color:var(--acc)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .cat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
+  .cat .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .dot{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .cat .nm{font-size:.86rem;color:var(--mut);font-weight:600}
+  .cat .val{font-size:1.25rem;font-weight:800}
+  .cat .sub{font-size:.72rem;color:var(--mut);margin-top:2px}
+
+  .sec-title{font-size:.95rem;font-weight:700;margin:4px 2px 10px;color:var(--txt)}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}
+  .barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .bar{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--acc),var(--acc2));
+       min-height:3px;transition:height .4s}
+  .barlbl{font-size:.68rem;color:var(--mut)}
+  .barval{font-size:.66rem;color:var(--txt);font-weight:700}
+  .empty{color:var(--mut);text-align:center;padding:24px 10px;font-size:.9rem}
+
+  .alert{background:#e8604c1a;border:1px solid #e8604c55;color:#ffd0c7;border-radius:12px;
+         padding:11px 13px;font-size:.84rem;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+
+  .fab{position:fixed;inset-block-end:18px;inset-inline:0;max-width:560px;margin:0 auto;padding:0 16px;
+       display:flex;gap:10px;z-index:30}
+  .btn{flex:1;border:none;border-radius:14px;padding:15px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .btn-add{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a}
+  .btn-don{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:15px 18px}
+
+  .ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .ov.show{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;
+         padding:20px 18px 26px;max-height:92vh;overflow:auto;animation:up .25s}
+  @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h3{font-size:1.1rem;margin-bottom:4px}
+  .sheet .hint{color:var(--mut);font-size:.82rem;margin-bottom:16px}
+  .field{margin-bottom:13px}
+  .field label{display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--mut);margin-bottom:6px;font-weight:600}
+  .field input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);
+        border-radius:11px;padding:12px;font-size:1rem;font-family:inherit}
+  .field input:focus{outline:none;border-color:var(--acc)}
+  .row2{display:flex;gap:10px}
+  .row2>*{flex:1}
+  .save{width:100%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a;border:none;
+        border-radius:13px;padding:15px;font-size:1.02rem;font-weight:800;cursor:pointer;margin-top:6px;font-family:inherit}
+  .x{background:none;border:none;color:var(--mut);font-size:1.5rem;cursor:pointer;float:inline-end;line-height:1}
+  .foot{text-align:center;color:var(--mut);font-size:.72rem;margin-top:8px;padding:0 10px}
+  select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:12px;font-size:1rem;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="logo">💡</span><span id="appname">مصاريفي</span></div>
+    <select class="langsel" id="langSel" onchange="setLang(this.value)"></select>
+  </header>
+
+  <div class="hero">
+    <div class="mo" id="heroMonth">—</div>
+    <div class="lbl" id="t_total">إجمالي هذا الشهر</div>
+    <div><span class="big" id="heroTotal">0</span> <span class="cur" id="heroCur">JOD</span></div>
+    <div class="delta" id="heroDelta"></div>
+  </div>
+
+  <div id="alertBox"></div>
+  <div class="grid" id="catGrid"></div>
+
+  <div class="sec-title" id="t_trend">الصرف شهر بشهر</div>
+  <div class="chart"><div id="chartArea"><div class="empty" id="t_empty">لسه ما في بيانات</div></div></div>
+
+  <div class="foot" id="t_foot">بياناتك محفوظة على جهازك فقط · أداة مجانية</div>
+</div>
+
+<div class="fab">
+  <button class="btn btn-add" onclick="openSheet()" id="t_addbtn">+ أضف مصاريف الشهر</button>
+  <button class="btn btn-don" onclick="donate()" id="t_donbtn">❤️ دعم</button>
+</div>
+
+<div class="ov" id="ov">
+  <div class="sheet">
+    <button class="x" onclick="closeSheet()">×</button>
+    <h3 id="t_sheet">مصاريف الشهر</h3>
+    <div class="hint" id="t_sheethint">دخّل المبالغ اللي دفعتها</div>
+    <div class="field">
+      <div class="row2">
+        <div><label id="t_month">الشهر</label><input type="month" id="inMonth"></div>
+        <div><label id="t_curlbl">العملة</label>
+          <select id="inCur">
+            <option>JOD</option><option>SAR</option><option>USD</option><option>EUR</option>
+            <option>AED</option><option>EGP</option><option>GBP</option><option>KWD</option>
+            <option>QAR</option><option>TRY</option><option>INR</option><option>IDR</option>
+            <option>BRL</option><option>RUB</option><option>PKR</option><option>CNY</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label><span class="dot" style="background:#f5b30122;color:var(--elec)">⚡</span><span id="t_elec">كهرباء</span></label><input type="number" inputmode="decimal" id="inElec" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#3a8ee622;color:var(--water)">💧</span><span id="t_water">ماء</span></label><input type="number" inputmode="decimal" id="inWater" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#e8604c22;color:var(--fuel)">⛽</span><span id="t_fuel">وقود</span></label><input type="number" inputmode="decimal" id="inFuel" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#28c0a822;color:var(--net)">🌐</span><span id="t_net">إنترنت</span></label><input type="number" inputmode="decimal" id="inNet" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#6cc24a22;color:var(--food)">🛒</span><span id="t_food">طعام</span></label><input type="number" inputmode="decimal" id="inFood" placeholder="0"></div>
+    <div class="field">
+      <label><span class="dot" style="background:#a56cf022;color:var(--custom)">➕</span><span id="t_customlbl">بند إضافي (اختياري)</span></label>
+      <div class="row2">
+        <input type="text" id="inCustomName" placeholder="غاز / اشتراكات...">
+        <input type="number" inputmode="decimal" id="inCustomVal" placeholder="0">
+      </div>
+    </div>
+    <button class="save" onclick="saveMonth()" id="t_save">حفظ</button>
+  </div>
+</div>
+
+<div class="ov" id="ovDon">
+  <div class="sheet">
+    <button class="x" onclick="closeDon()">×</button>
+    <h3 id="t_dontitle">دعم الأداة</h3>
+    <div class="hint" id="t_donhint">هالأداة مجانية للكل — اختَر كيف بتحب تشارك</div>
+    <button class="save" style="margin-top:4px" onclick="donateNow()" id="t_donnow">❤️ تبرّع الآن</button>
+    <button class="save" style="background:var(--card2);color:var(--txt);border:1px solid var(--line)" onclick="requestDon()" id="t_donreq">🙏 اطلب تبرّع</button>
+  </div>
+</div>
+
+<script>
+// Each language is just a row in this table — adding a new one = translate ~18 strings.
+const STR={
+ ar:{name:"العربية",dir:"rtl",loc:"ar-EG",appname:"مصاريفي",total:"إجمالي هذا الشهر",trend:"الصرف شهر بشهر",empty:"لسه ما في بيانات — أضف أول شهر",foot:"بياناتك محفوظة على جهازك فقط · أداة مجانية",addbtn:"+ أضف مصاريف الشهر",sheet:"مصاريف الشهر",sheethint:"دخّل المبالغ اللي دفعتها — اللي ما دفعت فيه خلّيه فاضي",month:"الشهر",curlbl:"العملة",elec:"كهرباء",water:"ماء",fuel:"وقود",net:"إنترنت",customlbl:"بند إضافي (اختياري)",save:"حفظ",customph:"غاز / اشتراكات...",vsLast:"عن الشهر الماضي",noPrev:"أول شهر مسجّل",alert:(c,p)=>`انتبه: ${c} ارتفع ${p}% عن الشهر الماضي — يمكن في هدر أو تسريب`},
+ en:{name:"English",dir:"ltr",loc:"en-US",appname:"Masareef",total:"This month's total",trend:"Spending month by month",empty:"No data yet — add your first month",foot:"Your data stays on your device only · Free tool",addbtn:"+ Add this month",sheet:"Monthly spending",sheethint:"Enter what you paid — leave blank what you didn't",month:"Month",curlbl:"Currency",elec:"Electricity",water:"Water",fuel:"Fuel",net:"Internet",customlbl:"Extra item (optional)",save:"Save",customph:"Gas / subscriptions...",vsLast:"vs last month",noPrev:"First recorded month",alert:(c,p)=>`Heads up: ${c} rose ${p}% vs last month — possible waste or a leak`},
+ es:{name:"Español",dir:"ltr",loc:"es-ES",appname:"Masareef",total:"Total de este mes",trend:"Gasto mes a mes",empty:"Aún no hay datos — añade tu primer mes",foot:"Tus datos quedan solo en tu dispositivo · Herramienta gratuita",addbtn:"+ Añadir este mes",sheet:"Gasto mensual",sheethint:"Introduce lo que pagaste — deja en blanco lo que no",month:"Mes",curlbl:"Moneda",elec:"Electricidad",water:"Agua",fuel:"Combustible",net:"Internet",customlbl:"Elemento extra (opcional)",save:"Guardar",customph:"Gas / suscripciones...",vsLast:"vs mes pasado",noPrev:"Primer mes registrado",alert:(c,p)=>`Atención: ${c} subió ${p}% vs el mes pasado — posible desperdicio o fuga`},
+ fr:{name:"Français",dir:"ltr",loc:"fr-FR",appname:"Masareef",total:"Total de ce mois",trend:"Dépenses mois par mois",empty:"Pas encore de données — ajoutez votre premier mois",foot:"Vos données restent sur votre appareil · Outil gratuit",addbtn:"+ Ajouter ce mois",sheet:"Dépenses mensuelles",sheethint:"Saisissez ce que vous avez payé — laissez le reste vide",month:"Mois",curlbl:"Devise",elec:"Électricité",water:"Eau",fuel:"Carburant",net:"Internet",customlbl:"Élément supplémentaire (optionnel)",save:"Enregistrer",customph:"Gaz / abonnements...",vsLast:"vs mois dernier",noPrev:"Premier mois enregistré",alert:(c,p)=>`Attention : ${c} a augmenté de ${p}% vs le mois dernier — gaspillage ou fuite possible`},
+ pt:{name:"Português",dir:"ltr",loc:"pt-BR",appname:"Masareef",total:"Total deste mês",trend:"Gastos mês a mês",empty:"Ainda sem dados — adicione seu primeiro mês",foot:"Seus dados ficam só no seu dispositivo · Ferramenta gratuita",addbtn:"+ Adicionar este mês",sheet:"Gastos mensais",sheethint:"Digite o que pagou — deixe em branco o que não pagou",month:"Mês",curlbl:"Moeda",elec:"Eletricidade",water:"Água",fuel:"Combustível",net:"Internet",customlbl:"Item extra (opcional)",save:"Salvar",customph:"Gás / assinaturas...",vsLast:"vs mês passado",noPrev:"Primeiro mês registrado",alert:(c,p)=>`Atenção: ${c} subiu ${p}% vs o mês passado — possível desperdício ou vazamento`},
+ de:{name:"Deutsch",dir:"ltr",loc:"de-DE",appname:"Masareef",total:"Gesamt diesen Monat",trend:"Ausgaben Monat für Monat",empty:"Noch keine Daten — füge deinen ersten Monat hinzu",foot:"Deine Daten bleiben nur auf deinem Gerät · Kostenloses Tool",addbtn:"+ Diesen Monat hinzufügen",sheet:"Monatliche Ausgaben",sheethint:"Gib ein, was du bezahlt hast — Rest leer lassen",month:"Monat",curlbl:"Währung",elec:"Strom",water:"Wasser",fuel:"Kraftstoff",net:"Internet",customlbl:"Zusätzlicher Posten (optional)",save:"Speichern",customph:"Gas / Abos...",vsLast:"vs. letzter Monat",noPrev:"Erster erfasster Monat",alert:(c,p)=>`Achtung: ${c} stieg um ${p}% vs. letzter Monat — mögliche Verschwendung oder ein Leck`},
+ tr:{name:"Türkçe",dir:"ltr",loc:"tr-TR",appname:"Masareef",total:"Bu ayın toplamı",trend:"Ay ay harcama",empty:"Henüz veri yok — ilk ayını ekle",foot:"Verilerin yalnızca cihazında kalır · Ücretsiz araç",addbtn:"+ Bu ayı ekle",sheet:"Aylık harcama",sheethint:"Ödediğini gir — ödemediğini boş bırak",month:"Ay",curlbl:"Para birimi",elec:"Elektrik",water:"Su",fuel:"Yakıt",net:"İnternet",customlbl:"Ek kalem (isteğe bağlı)",save:"Kaydet",customph:"Gaz / abonelikler...",vsLast:"geçen aya göre",noPrev:"İlk kayıtlı ay",alert:(c,p)=>`Dikkat: ${c} geçen aya göre %${p} arttı — israf veya sızıntı olabilir`},
+ ru:{name:"Русский",dir:"ltr",loc:"ru-RU",appname:"Masareef",total:"Итого за месяц",trend:"Расходы по месяцам",empty:"Пока нет данных — добавьте первый месяц",foot:"Ваши данные хранятся только на устройстве · Бесплатный инструмент",addbtn:"+ Добавить месяц",sheet:"Расходы за месяц",sheethint:"Введите оплаченное — остальное оставьте пустым",month:"Месяц",curlbl:"Валюта",elec:"Электричество",water:"Вода",fuel:"Топливо",net:"Интернет",customlbl:"Доп. статья (необязательно)",save:"Сохранить",customph:"Газ / подписки...",vsLast:"к прошлому месяцу",noPrev:"Первый записанный месяц",alert:(c,p)=>`Внимание: ${c} вырос на ${p}% к прошлому месяцу — возможны перерасход или утечка`},
+ id:{name:"Bahasa Indonesia",dir:"ltr",loc:"id-ID",appname:"Masareef",total:"Total bulan ini",trend:"Pengeluaran per bulan",empty:"Belum ada data — tambahkan bulan pertama",foot:"Data Anda tersimpan hanya di perangkat · Alat gratis",addbtn:"+ Tambah bulan ini",sheet:"Pengeluaran bulanan",sheethint:"Masukkan yang Anda bayar — kosongkan yang tidak",month:"Bulan",curlbl:"Mata uang",elec:"Listrik",water:"Air",fuel:"Bahan bakar",net:"Internet",customlbl:"Item tambahan (opsional)",save:"Simpan",customph:"Gas / langganan...",vsLast:"vs bulan lalu",noPrev:"Bulan pertama tercatat",alert:(c,p)=>`Perhatian: ${c} naik ${p}% vs bulan lalu — mungkin pemborosan atau kebocoran`},
+ hi:{name:"हिन्दी",dir:"ltr",loc:"hi-IN",appname:"Masareef",total:"इस महीने का कुल",trend:"महीने-दर-महीने खर्च",empty:"अभी कोई डेटा नहीं — अपना पहला महीना जोड़ें",foot:"आपका डेटा केवल आपके डिवाइस पर रहता है · मुफ़्त टूल",addbtn:"+ यह महीना जोड़ें",sheet:"मासिक खर्च",sheethint:"जो चुकाया वह भरें — बाकी खाली छोड़ें",month:"महीना",curlbl:"मुद्रा",elec:"बिजली",water:"पानी",fuel:"ईंधन",net:"इंटरनेट",customlbl:"अतिरिक्त मद (वैकल्पिक)",save:"सहेजें",customph:"गैस / सदस्यता...",vsLast:"पिछले महीने से",noPrev:"पहला दर्ज महीना",alert:(c,p)=>`ध्यान दें: ${c} पिछले महीने से ${p}% बढ़ा — संभव बर्बादी या रिसाव`},
+ ur:{name:"اردو",dir:"rtl",loc:"ur-PK",appname:"مصاریف",total:"اس مہینے کا کل",trend:"ماہ بہ ماہ خرچ",empty:"ابھی کوئی ڈیٹا نہیں — پہلا مہینہ شامل کریں",foot:"آپ کا ڈیٹا صرف آپ کے آلے پر رہتا ہے · مفت ٹول",addbtn:"+ یہ مہینہ شامل کریں",sheet:"ماہانہ خرچ",sheethint:"جو ادا کیا وہ درج کریں — باقی خالی چھوڑیں",month:"مہینہ",curlbl:"کرنسی",elec:"بجلی",water:"پانی",fuel:"ایندھن",net:"انٹرنیٹ",customlbl:"اضافی مد (اختیاری)",save:"محفوظ کریں",customph:"گیس / سبسکرپشن...",vsLast:"پچھلے مہینے کے مقابلے",noPrev:"پہلا ریکارڈ شدہ مہینہ",alert:(c,p)=>`خیال رکھیں: ${c} پچھلے مہینے سے ${p}% بڑھا — ممکنہ ضیاع یا رساؤ`},
+ zh:{name:"中文",dir:"ltr",loc:"zh-CN",appname:"Masareef",total:"本月总计",trend:"每月支出",empty:"暂无数据 — 添加第一个月",foot:"你的数据仅保存在本设备 · 免费工具",addbtn:"+ 添加本月",sheet:"每月支出",sheethint:"输入已支付的金额 — 未支付的留空",month:"月份",curlbl:"货币",elec:"电费",water:"水费",fuel:"燃油",net:"网络",customlbl:"附加项目（可选）",save:"保存",customph:"燃气 / 订阅...",vsLast:"较上月",noPrev:"首个记录月份",alert:(c,p)=>`注意：${c} 较上月上涨 ${p}% — 可能存在浪费或泄漏`}
+};
+let lang='ar';
+// Food name per language (kept separate so the main table stays tidy)
+const FOOD={ar:"طعام",en:"Food",es:"Comida",fr:"Nourriture",pt:"Alimentação",de:"Lebensmittel",tr:"Gıda",ru:"Продукты",id:"Makanan",hi:"भोजन",ur:"کھانا",zh:"食品"};
+function foodName(){return FOOD[lang]||FOOD.en}
+function catName(k){return k==='food'?foodName():STR[lang][k]}
+const ICON={elec:'⚡',water:'💧',fuel:'⛽',net:'🌐',food:'🛒',custom:'➕'};
+const COLOR={elec:'var(--elec)',water:'var(--water)',fuel:'var(--fuel)',net:'var(--net)',food:'var(--food)',custom:'var(--custom)'};
+
+// build language dropdown
+const sel=document.getElementById('langSel');
+Object.keys(STR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=STR[k].name;sel.appendChild(o)});
+
+function load(){try{return JSON.parse(localStorage.getItem('masareef')||'[]')}catch(e){return []}}
+function save(d){try{localStorage.setItem('masareef',JSON.stringify(d))}catch(e){}}
+let data=load();
+
+function setLang(l){
+  lang=l;const S=STR[l];
+  document.documentElement.lang=l;document.documentElement.dir=S.dir;
+  document.getElementById('langSel').value=l;
+  appname.textContent=S.appname; t_total.textContent=S.total; t_trend.textContent=S.trend;
+  t_foot.textContent=S.foot; t_addbtn.textContent=S.addbtn; t_sheet.textContent=S.sheet;
+  t_sheethint.textContent=S.sheethint; t_month.textContent=S.month; t_curlbl.textContent=S.curlbl;
+  t_elec.textContent=S.elec; t_water.textContent=S.water; t_fuel.textContent=S.fuel; t_net.textContent=S.net;
+  t_food.textContent=foodName();
+  t_customlbl.textContent=S.customlbl; t_save.textContent=S.save; inCustomName.placeholder=S.customph;
+  t_donbtn.textContent=(DON[l]||DON.en).btn;
+  try{localStorage.setItem('masareef_lang',l)}catch(e){}
+  render();
+}
+function fmt(n){try{return(Math.round(n*100)/100).toLocaleString(STR[lang].loc)}catch(e){return Math.round(n*100)/100}}
+function monthName(ym){
+  if(!ym)return'—';const[y,m]=ym.split('-');const d=new Date(y,m-1,1);
+  try{return d.toLocaleDateString(STR[lang].loc,{month:'short',year:'numeric'})}catch(e){return ym}
+}
+function total(m){return (m.elec||0)+(m.water||0)+(m.fuel||0)+(m.net||0)+(m.food||0)+((m.custom&&m.custom.val)||0)}
+
+function render(){
+  const S=STR[lang];
+  data.sort((a,b)=>a.month<b.month?-1:1);
+  const last=data[data.length-1],prev=data[data.length-2];
+  if(last){
+    heroMonth.textContent=monthName(last.month);heroTotal.textContent=fmt(total(last));heroCur.textContent=last.cur;
+    if(prev){
+      const d=total(last)-total(prev);const pct=total(prev)?Math.round(d/total(prev)*100):0;
+      heroDelta.className='delta '+(d>0?'up':'down');
+      heroDelta.textContent=(d>0?'▲ +':'▼ ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'% '+S.vsLast+')';
+    }else{heroDelta.className='delta';heroDelta.textContent=S.noPrev}
+  }else{heroMonth.textContent='—';heroTotal.textContent='0';heroDelta.textContent=''}
+
+  catGrid.innerHTML='';
+  const keys=['elec','water','fuel','net','food'];
+  if(last&&last.custom&&last.custom.name)keys.push('custom');
+  keys.forEach(k=>{
+    const v=last?(k==='custom'?(last.custom.val||0):(last[k]||0)):0;
+    const name=k==='custom'?last.custom.name:catName(k);
+    let sub='';
+    if(prev&&last){const pv=k==='custom'?(prev.custom?prev.custom.val:0):(prev[k]||0);
+      if(pv){const dp=Math.round((v-pv)/pv*100);sub=(dp>0?'▲ +':dp<0?'▼ ':'= ')+Math.abs(dp)+'%'}}
+    catGrid.innerHTML+=`<div class="cat"><div class="top"><span class="dot" style="background:${COLOR[k]}22;color:${COLOR[k]}">${ICON[k]}</span><span class="nm">${name}</span></div><div class="val">${fmt(v)} <span style="font-size:.7rem;color:var(--mut)">${last?last.cur:''}</span></div><div class="sub">${sub}</div></div>`;
+  });
+
+  alertBox.innerHTML='';
+  if(last&&prev){let worst=null;
+    ['elec','water','fuel','net','food'].forEach(k=>{const pv=prev[k]||0,v=last[k]||0;
+      if(pv>0){const pct=Math.round((v-pv)/pv*100);if(pct>=30&&(!worst||pct>worst.pct))worst={k,pct}}});
+    if(worst)alertBox.innerHTML=`<div class="alert">⚠️ <span>${S.alert(catName(worst.k),worst.pct)}</span></div>`;
+  }
+
+  const area=document.getElementById('chartArea');
+  if(data.length===0){area.innerHTML=`<div class="empty">${S.empty}</div>`;return}
+  const show=data.slice(-6),max=Math.max(...show.map(total),1);
+  let html='<div class="bars">';
+  show.forEach(m=>{const h=Math.round(total(m)/max*100);
+    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}%"></div><span class="barlbl">${monthName(m.month)}</span></div>`});
+  html+='</div>';area.innerHTML=html;
+}
+
+function openSheet(){
+  const ym=new Date().toISOString().slice(0,7);inMonth.value=ym;
+  const ex=data.find(d=>d.month===ym);
+  if(ex){inElec.value=ex.elec||'';inWater.value=ex.water||'';inFuel.value=ex.fuel||'';inNet.value=ex.net||'';inFood.value=ex.food||'';
+    inCur.value=ex.cur;inCustomName.value=ex.custom?ex.custom.name:'';inCustomVal.value=ex.custom?ex.custom.val:''}
+  else{inElec.value='';inWater.value='';inFuel.value='';inNet.value='';inFood.value='';inCustomName.value='';inCustomVal.value='';
+    if(data.length)inCur.value=data[data.length-1].cur}
+  ov.classList.add('show');
+}
+function closeSheet(){ov.classList.remove('show')}
+function num(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v}
+function saveMonth(){
+  const ym=inMonth.value;if(!ym){closeSheet();return}
+  const rec={month:ym,cur:inCur.value,elec:num('inElec'),water:num('inWater'),fuel:num('inFuel'),net:num('inNet'),food:num('inFood'),
+    custom:{name:inCustomName.value.trim(),val:num('inCustomVal')}};
+  const i=data.findIndex(d=>d.month===ym);if(i>=0)data[i]=rec;else data.push(rec);
+  save(data);render();closeSheet();
+}
+const DON={
+ ar:{btn:"❤️ دعم",title:"دعم الأداة",hint:"هالأداة مجانية للكل — اختَر كيف بتحب تشارك",now:"❤️ تبرّع الآن",req:"🙏 اطلب تبرّع",
+     nowMsg:"هون بينفتح رابط التبرّع (Ko-fi / Buy Me a Coffee) لدعم استمرار الأداة مجانية ❤️",
+     reqMsg:"هون المحتاج بيقدر يسجّل طلب تبرّع موثّق — بننفّذها بعدين مع آلية تحقّق عشان نضمن إنها آمنة 🙏"},
+ en:{btn:"❤️ Support",title:"Support the tool",hint:"This tool is free for everyone — choose how you'd like to take part",now:"❤️ Donate now",req:"🙏 Request a donation",
+     nowMsg:"This opens the donation link (Ko-fi / Buy Me a Coffee) to keep the tool free ❤️",
+     reqMsg:"Here someone in need can file a verified donation request — we'll build this later with a trust/verification step 🙏"}
+};
+function don(){return DON[lang]||DON.en}
+function donate(){const S=don();t_dontitle.textContent=S.title;t_donhint.textContent=S.hint;t_donnow.textContent=S.now;t_donreq.textContent=S.req;ovDon.classList.add('show')}
+function closeDon(){ovDon.classList.remove('show')}
+function donateNow(){alert(don().nowMsg)}
+function requestDon(){alert(don().reqMsg)}
+
+let startLang='ar';try{const s=localStorage.getItem('masareef_lang');if(s&&STR[s])startLang=s}catch(e){}
+setLang(startLang);
+</script>
+</body>
+</html>
