@@ -55,7 +55,7 @@
   .barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
   .bar{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--acc),var(--acc2));
        min-height:3px;transition:height .4s}
-  .barlbl{font-size:.68rem;color:var(--mut)}
+  .barlbl{font-size:.68rem;color:var(--mut);text-align:center;line-height:1.2;min-height:2.4em}
   .barval{font-size:.66rem;color:var(--txt);font-weight:700}
   .empty{color:var(--mut);text-align:center;padding:24px 10px;font-size:.9rem}
 
@@ -306,8 +306,9 @@ function setLang(l){
   render();
 }
 function fmt(n){try{return(Math.round(n*100)/100).toLocaleString(STR[lang].loc)}catch(e){return Math.round(n*100)/100}}
-function monthName(ym){
+function monthName(ym,noYear){
   if(!ym)return'—';const[y,m]=ym.split('-');const d=new Date(y,m-1,1);
+  if(lang==='ar'&&typeof YR_AR_MONTHS!=='undefined'){try{return noYear?YR_AR_MONTHS[m-1]:YR_AR_MONTHS[m-1]+' '+(+y).toLocaleString('ar-EG',{useGrouping:false})}catch(e){}}
   try{return d.toLocaleDateString(STR[lang].loc,{month:'short',year:'numeric'})}catch(e){return ym}
 }
 function total(m){return (m.elec||0)+(m.water||0)+(m.fuel||0)+(m.net||0)+(m.food||0)+((m.custom&&m.custom.val)||0)}
@@ -350,7 +351,7 @@ function render(){
   const show=data.slice(-6),max=Math.max(...show.map(total),1);
   let html='<div class="bars">';
   show.forEach(m=>{const h=Math.round(total(m)/max*100);
-    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}%"></div><span class="barlbl">${monthName(m.month)}</span></div>`});
+    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}%"></div><span class="barlbl">${monthName(m.month,true)}</span></div>`});
   html+='</div>';area.innerHTML=html;
 }
 
@@ -388,7 +389,7 @@ function requestDon(){alert(don().reqMsg)}
 
 // ===== Year in review (ملخص السنة) =====
 // Cards are drawn straight onto a canvas, so what you see is exactly the image that gets shared.
-// Texts exist in Arabic + English for now; other languages fall back to English (same as the donation texts).
+// Texts exist for all 12 app languages; Arabic uses Levantine month names.
 const YR={
  ar:{btn:"✨ ملخص سنتك",share:"📤 شارك البطاقة",save:"⬇️ حفظ كصورة",demo:"✨ جرّب ببيانات تجريبية",demoTag:"بيانات تجريبية",
   none:"لسه ما في بيانات كفاية للملخص. سجّل مصاريف شهر واحد على الأقل، أو شوف كيف بيطلع الملخص ببيانات تجريبية.",
@@ -418,6 +419,31 @@ const YR={
 // fuel "up" text in English reads wrong with "down from" — fix wording per direction
 YR.en.fuelLUp=(a,b)=>[`Your monthly average is now ${b}`,`up from ${a} early in the year`];
 YR.ar.fuelLUp=YR.ar.fuelL;
+// Year-in-review texts for the other 10 languages (built from a compact table to keep the file short).
+// Order: btn, share, save, demo, demoTag, none, shareText, introK, introN, introT, elecK, elecTop, elecAvg,
+//        fuelDownK, fuelUpK, fuelNow, fuelWasDown, fuelWasUp, shareK, shareTo, jumpK, jumpFrom, cheapK, cheapM, cheapBelow, outroK, outroAvg, outroThanks, extra
+(function(){
+ const T={
+  es:["✨ Tu año en resumen","📤 Compartir","⬇️ Guardar imagen","✨ Probar con datos de ejemplo","Datos de ejemplo","Aún no hay datos suficientes. Añade al menos un mes o mira cómo queda con datos de ejemplo.","Mis gastos de {y} en resumen 💡","Tu año en resumen","Registraste {n} meses","con un total de {t}","⚡ Mes de luz más caro","{m} tuvo tu factura más alta","{p}% por encima de tu media","⛽ Ahorraste en combustible","⛽ El combustible subió","Tu media mensual ahora es {b}","antes era {a} a principios de año","antes era {a} a principios de año","🥧 A dónde fue","de tu gasto fue a {c}","📈 Mayor subida del año","de {a} a {b}","🌱 Tu mes más ligero","{m} fue el más suave para tu bolsillo","{p}% por debajo de tu media","🎉 Así fue tu año","Media mensual: {a}","Gracias por llevar la cuenta","Extras"],
+  fr:["✨ Votre année en bref","📤 Partager","⬇️ Enregistrer l'image","✨ Essayer avec des données d'exemple","Données d'exemple","Pas encore assez de données. Ajoutez au moins un mois ou voyez le rendu avec des données d'exemple.","Mes dépenses {y} en bref 💡","Votre année en bref","Vous avez saisi {n} mois","pour un total de {t}","⚡ Mois d'électricité le plus cher","{m} a eu la facture la plus élevée","{p}% au-dessus de votre moyenne","⛽ Économies sur le carburant","⛽ Le carburant a augmenté","Votre moyenne mensuelle est de {b}","contre {a} en début d'année","contre {a} en début d'année","🥧 Où est passé l'argent","de vos dépenses pour {c}","📈 Plus forte hausse de l'année","de {a} à {b}","🌱 Votre mois le plus léger","{m} a été le plus doux pour votre budget","{p}% sous votre moyenne","🎉 Voilà votre année","Moyenne mensuelle : {a}","Merci de suivre vos dépenses","Extras"],
+  pt:["✨ Seu ano em resumo","📤 Compartilhar","⬇️ Salvar imagem","✨ Testar com dados de exemplo","Dados de exemplo","Ainda não há dados suficientes. Adicione pelo menos um mês ou veja como fica com dados de exemplo.","Meus gastos de {y} em resumo 💡","Seu ano em resumo","Você registrou {n} meses","somando {t}","⚡ Mês de luz mais caro","{m} teve sua conta mais alta","{p}% acima da sua média","⛽ Você economizou combustível","⛽ O combustível subiu","Sua média mensal agora é {b}","antes era {a} no começo do ano","antes era {a} no começo do ano","🥧 Para onde foi","dos seus gastos foram para {c}","📈 Maior salto do ano","de {a} para {b}","🌱 Seu mês mais leve","{m} pesou menos no bolso","{p}% abaixo da sua média","🎉 Esse foi seu ano","Média mensal: {a}","Obrigado por acompanhar seus gastos","Extras"],
+  de:["✨ Dein Jahresrückblick","📤 Teilen","⬇️ Bild speichern","✨ Mit Beispieldaten testen","Beispieldaten","Noch nicht genug Daten. Füge mindestens einen Monat hinzu oder sieh es dir mit Beispieldaten an.","Meine Ausgaben {y} im Rückblick 💡","Dein Jahresrückblick","Du hast {n} Monate erfasst","insgesamt {t}","⚡ Teuerster Strommonat","{m} hatte die höchste Rechnung","{p}% über deinem Schnitt","⛽ Beim Sprit gespart","⛽ Sprit wurde teurer","Dein Monatsschnitt liegt jetzt bei {b}","zu Jahresbeginn waren es {a}","zu Jahresbeginn waren es {a}","🥧 Wohin es ging","deiner Ausgaben gingen an {c}","📈 Größter Sprung des Jahres","von {a} auf {b}","🌱 Dein günstigster Monat","{m} war am leichtesten für dein Budget","{p}% unter deinem Schnitt","🎉 Das war dein Jahr","Monatsschnitt: {a}","Danke fürs Mitverfolgen","Extras"],
+  tr:["✨ Yılının özeti","📤 Paylaş","⬇️ Resmi kaydet","✨ Örnek verilerle dene","Örnek veri","Özet için henüz yeterli veri yok. En az bir ay ekle ya da örnek verilerle nasıl göründüğüne bak.","{y} harcamalarımın özeti 💡","Yılının özeti","{n} ay kaydettin","toplam {t}","⚡ En pahalı elektrik ayı","En yüksek fatura {m} ayındaydı","ortalamandan %{p} fazla","⛽ Yakıttan tasarruf ettin","⛽ Yakıt daha pahalıya geldi","Aylık ortalaman artık {b}","yıl başında {a} idi","yıl başında {a} idi","🥧 Para nereye gitti","harcamanın {c} için gitti","📈 Yılın en büyük artışı","{a} → {b}","🌱 En hafif ayın","{m} cebini en az yoran aydı","ortalamandan %{p} az","🎉 İşte yılın","Aylık ortalama: {a}","Harcamalarını takip ettiğin için teşekkürler","Ek kalemler"],
+  ru:["✨ Ваш год в цифрах","📤 Поделиться","⬇️ Сохранить картинку","✨ Попробовать на примере","Пример данных","Пока мало данных. Добавьте хотя бы один месяц или посмотрите на примере.","Мои расходы за {y} год 💡","Ваш год в цифрах","Вы записали {n} мес.","на сумму {t}","⚡ Самый дорогой месяц за свет","Самый большой счёт: {m}","на {p}% выше среднего","⛽ Экономия на топливе","⛽ Топливо подорожало","Сейчас в среднем {b} в месяц","а в начале года было {a}","а в начале года было {a}","🥧 Куда ушли деньги","расходов ушло на «{c}»","📈 Самый большой скачок","с {a} до {b}","🌱 Самый лёгкий месяц","{m} — самый экономный месяц","на {p}% ниже среднего","🎉 Вот таким был ваш год","В среднем за месяц: {a}","Спасибо, что ведёте учёт","Доп. статьи"],
+  id:["✨ Ringkasan tahunmu","📤 Bagikan","⬇️ Simpan gambar","✨ Coba dengan data contoh","Data contoh","Datanya belum cukup. Tambahkan minimal satu bulan, atau lihat hasilnya dengan data contoh.","Ringkasan pengeluaranku {y} 💡","Ringkasan tahunmu","Kamu mencatat {n} bulan","dengan total {t}","⚡ Bulan listrik termahal","Tagihan tertinggi di bulan {m}","{p}% di atas rata-ratamu","⛽ Kamu hemat bahan bakar","⛽ Bahan bakar makin mahal","Rata-rata bulananmu kini {b}","di awal tahun {a}","di awal tahun {a}","🥧 Ke mana uangnya","pengeluaranmu untuk {c}","📈 Lonjakan terbesar tahun ini","dari {a} ke {b}","🌱 Bulan paling ringan","{m} paling ringan untuk dompetmu","{p}% di bawah rata-ratamu","🎉 Itulah tahunmu","Rata-rata bulanan: {a}","Terima kasih sudah mencatat","Item tambahan"],
+  hi:["✨ आपका साल एक नज़र में","📤 शेयर करें","⬇️ इमेज सेव करें","✨ सैंपल डेटा से आज़माएँ","सैंपल डेटा","सारांश के लिए अभी पर्याप्त डेटा नहीं है। कम से कम एक महीना जोड़ें, या सैंपल डेटा से देखें।","मेरे {y} के खर्च एक नज़र में 💡","आपका साल एक नज़र में","आपने {n} महीने दर्ज किए","कुल {t}","⚡ सबसे महँगा बिजली महीना","{m} में सबसे ज़्यादा बिल आया","औसत से {p}% ज़्यादा","⛽ ईंधन पर बचत","⛽ ईंधन महँगा पड़ा","अब मासिक औसत {b} है","साल की शुरुआत में {a} था","साल की शुरुआत में {a} था","🥧 पैसा कहाँ गया","खर्च {c} पर गया","📈 साल की सबसे बड़ी छलांग","{a} से {b}","🌱 सबसे हल्का महीना","{m} जेब पर सबसे हल्का रहा","औसत से {p}% कम","🎉 यह रहा आपका साल","मासिक औसत: {a}","खर्च का हिसाब रखने के लिए धन्यवाद","अतिरिक्त मद"],
+  ur:["✨ آپ کا سال ایک نظر میں","📤 شیئر کریں","⬇️ تصویر محفوظ کریں","✨ نمونہ ڈیٹا سے آزمائیں","نمونہ ڈیٹا","خلاصے کے لیے ابھی کافی ڈیٹا نہیں۔ کم از کم ایک مہینہ شامل کریں، یا نمونہ ڈیٹا سے دیکھیں۔","میرے {y} کے اخراجات کا خلاصہ 💡","آپ کا سال ایک نظر میں","آپ نے {n} مہینے درج کیے","کل {t}","⚡ سب سے مہنگا بجلی کا مہینہ","{m} میں سب سے زیادہ بل آیا","اوسط سے {p}% زیادہ","⛽ ایندھن پر بچت","⛽ ایندھن مہنگا پڑا","اب ماہانہ اوسط {b} ہے","سال کے شروع میں {a} تھا","سال کے شروع میں {a} تھا","🥧 پیسہ کہاں گیا","خرچ {c} پر گیا","📈 سال کا سب سے بڑا اضافہ","{a} سے {b}","🌱 سب سے ہلکا مہینہ","{m} جیب پر سب سے ہلکا رہا","اوسط سے {p}% کم","🎉 یہ رہا آپ کا سال","ماہانہ اوسط: {a}","اخراجات کا حساب رکھنے کا شکریہ","اضافی مدیں"],
+  zh:["✨ 你的年度总结","📤 分享卡片","⬇️ 保存图片","✨ 用示例数据试试","示例数据","数据还不够生成总结。至少添加一个月，或先用示例数据看看效果。","我的{y}年开支总结 💡","你的年度总结","你记录了 {n} 个月","合计 {t}","⚡ 电费最贵的月份","{m}的电费最高","比月均高 {p}%","⛽ 燃油省钱了","⛽ 燃油花得更多了","现在月均 {b}","年初是 {a}","年初是 {a}","🥧 钱都花在哪","的开支用在{c}","📈 全年最大涨幅","从 {a} 到 {b}","🌱 最省钱的月份","{m}最省钱","比月均低 {p}%","🎉 这就是你的一年","月均：{a}","感谢你坚持记账","附加项目"]
+ };
+ const f=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
+ Object.keys(T).forEach(l=>{const a=T[l];YR[l]={btn:a[0],share:a[1],save:a[2],demo:a[3],demoTag:a[4],none:a[5],shareText:y=>f(a[6],{y}),
+  introK:a[7],introL:(n,t)=>[f(a[8],{n}),f(a[9],{t})],elecK:a[10],elecL:(m,p)=>[f(a[11],{m}),p?f(a[12],{p}):""],
+  fuelDownK:a[13],fuelUpK:a[14],fuelL:(A,b)=>[f(a[15],{b}),f(a[16],{a:A})],fuelLUp:(A,b)=>[f(a[15],{b}),f(a[17],{a:A})],
+  shareK:a[18],shareL:c=>[f(a[19],{c})],jumpK:a[20],jumpL:(c,m1,m2,A,b)=>[`${c}: ${m1} → ${m2}`,f(a[21],{a:A,b})],
+  cheapK:a[22],cheapL:(m,p)=>[f(a[23],{m}),p?f(a[24],{p}):""],outroK:a[25],outroL:A=>[f(a[26],{a:A}),a[27]],extra:a[28]}});
+})();
+// Levantine month names for Arabic (كانون الثاني، شباط، آذار…) instead of the Egyptian ones the browser gives.
+const YR_AR_MONTHS=["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
 const HEX={elec:'#f5b301',water:'#3a8ee6',fuel:'#e8604c',net:'#28c0a8',food:'#6cc24a',custom:'#a56cf0'};
 const YFONT="system-ui,'Segoe UI',Tahoma,sans-serif";
 const CW=1080,CH=1350;
@@ -425,7 +451,7 @@ let yrState={src:[],demo:false,year:null,cards:[],i:0};
 
 function yrL(){return YR[lang]?lang:'en'}
 function yrS(){return YR[yrL()]}
-function yrMonth(ym){const[y,m]=ym.split('-');try{return new Date(y,m-1,1).toLocaleDateString(STR[yrL()].loc,{month:'long'})}catch(e){return ym}}
+function yrMonth(ym){const[y,m]=ym.split('-');if(yrL()==='ar')return YR_AR_MONTHS[m-1];try{return new Date(y,m-1,1).toLocaleDateString(STR[yrL()].loc,{month:'long'})}catch(e){return ym}}
 function yrFmt(n){try{return(Math.round(n)).toLocaleString(STR[yrL()].loc)}catch(e){return Math.round(n)}}
 function yrYearTxt(y){try{return(+y).toLocaleString(STR[yrL()].loc,{useGrouping:false})}catch(e){return y}}
 function yrPos(n){n=Math.round(n);return n>0?yrFmt(n):''}
@@ -538,7 +564,7 @@ function yrDraw(cv,c){
   let y=720;
   if(c.unit){x.font=`800 54px ${YFONT}`;x.globalAlpha=.75;x.fillText(c.unit,CW/2,y);x.globalAlpha=1;y+=90}else y+=20;
   x.font=`700 52px ${YFONT}`;
-  (c.lines||[]).filter(Boolean).forEach(l=>yrWrap(x,l,CW-170).forEach(s=>{x.fillText(s,CW/2,y);y+=70}));
+  (c.lines||[]).filter(Boolean).map(l=>l.charAt(0).toLocaleUpperCase()+l.slice(1)).forEach(l=>yrWrap(x,l,CW-170).forEach(s=>{x.fillText(s,CW/2,y);y+=70}));
   // mini chart
   if(c.bars){const v=c.bars.vals,mx=Math.max(...v,1),X0=150,W=CW-300,top=Math.max(y+20,1000),Hh=1190-top,bw=W/v.length;
     v.forEach((val,i)=>{const h=Math.max(8,val/mx*Hh),idx=dir==='rtl'?v.length-1-i:i;
