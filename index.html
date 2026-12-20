@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصاريفي · Masareef</title>
+<meta name="theme-color" content="#0f1720">
+<meta name="description" content="تتبّع فواتير البيت الشهرية — بدون نت، وبياناتك على جهازك فقط">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مصاريفي">
+<style>
+  :root{
+    --bg:#0f1720; --card:#1a2430; --card2:#222f3e; --line:#2c3a4a;
+    --txt:#eef3f8; --mut:#9fb0c0; --acc:#28c0a8; --acc2:#3a8ee6;
+    --elec:#f5b301; --water:#3a8ee6; --fuel:#e8604c; --net:#28c0a8; --food:#6cc24a; --custom:#a56cf0;
+    --warn:#e8604c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--txt);
+       line-height:1.5;padding-bottom:90px;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.25rem}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));
+        display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+  .langsel{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:20px;
+        padding:8px 12px;font-size:.85rem;font-weight:600;font-family:inherit;cursor:pointer;max-width:170px}
+
+  .hero{background:linear-gradient(135deg,#1a2430,#20304080);border:1px solid var(--line);
+        border-radius:18px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+  .hero .lbl{color:var(--mut);font-size:.85rem;margin-bottom:4px}
+  .hero .big{font-size:2.3rem;font-weight:800;letter-spacing:-1px}
+  .hero .cur{font-size:1rem;color:var(--mut);font-weight:600}
+  .hero .mo{position:absolute;top:18px;inset-inline-end:18px;color:var(--mut);font-size:.82rem;
+        background:#0f172088;padding:4px 10px;border-radius:12px;border:1px solid var(--line)}
+  .delta{font-size:.85rem;margin-top:6px;font-weight:600}
+  .up{color:var(--warn)} .down{color:var(--acc)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .cat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
+  .cat .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .dot{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .cat .nm{font-size:.86rem;color:var(--mut);font-weight:600}
+  .cat .val{font-size:1.25rem;font-weight:800}
+  .cat .sub{font-size:.72rem;color:var(--mut);margin-top:2px}
+
+  .sec-title{font-size:.95rem;font-weight:700;margin:4px 2px 10px;color:var(--txt)}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}
+  .barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .bar{width:100%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--acc),var(--acc2));
+       min-height:3px;transition:height .4s}
+  .barlbl{font-size:.68rem;color:var(--mut)}
+  .barval{font-size:.66rem;color:var(--txt);font-weight:700}
+  .empty{color:var(--mut);text-align:center;padding:24px 10px;font-size:.9rem}
+
+  .alert{background:#e8604c1a;border:1px solid #e8604c55;color:#ffd0c7;border-radius:12px;
+         padding:11px 13px;font-size:.84rem;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+
+  .fab{position:fixed;inset-block-end:18px;inset-inline:0;max-width:560px;margin:0 auto;padding:0 16px;
+       display:flex;gap:10px;z-index:30}
+  .btn{flex:1;border:none;border-radius:14px;padding:15px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .btn-add{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a}
+  .btn-don{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:15px 18px}
+
+  .ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .ov.show{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;
+         padding:20px 18px 26px;max-height:92vh;overflow:auto;animation:up .25s}
+  @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h3{font-size:1.1rem;margin-bottom:4px}
+  .sheet .hint{color:var(--mut);font-size:.82rem;margin-bottom:16px}
+  .field{margin-bottom:13px}
+  .field label{display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--mut);margin-bottom:6px;font-weight:600}
+  .field input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);
+        border-radius:11px;padding:12px;font-size:1rem;font-family:inherit}
+  .field input:focus{outline:none;border-color:var(--acc)}
+  .row2{display:flex;gap:10px}
+  .row2>*{flex:1}
+  .save{width:100%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a;border:none;
+        border-radius:13px;padding:15px;font-size:1.02rem;font-weight:800;cursor:pointer;margin-top:6px;font-family:inherit}
+  .x{background:none;border:none;color:var(--mut);font-size:1.5rem;cursor:pointer;float:inline-end;line-height:1}
+  .foot{text-align:center;color:var(--mut);font-size:.72rem;margin-top:8px;padding:0 10px}
+  .hdr-r{display:flex;gap:8px;align-items:center}
+  .icobtn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:50%;width:38px;height:38px;
+        font-size:1.05rem;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .saved{font-size:.82rem;margin-top:8px;color:var(--mut);display:flex;gap:14px;flex-wrap:wrap}
+  .saved b{color:var(--acc)} .saved b.neg{color:var(--warn)}
+  .gbar{height:5px;background:var(--bg);border-radius:4px;margin-top:7px;overflow:hidden}
+  .gbar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+  .gbar i.over{background:var(--warn)}
+  .remind{background:#3a8ee61a;border:1px solid #3a8ee655;color:#cfe3ff;border-radius:12px;padding:11px 13px;font-size:.86rem;
+        margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .remind button{background:var(--acc2);color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .sgroup{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .sgroup h4{font-size:.95rem;margin-bottom:4px}
+  .sbtn{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;
+        font-size:.92rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+  .note{color:var(--mut);font-size:.76rem;margin-top:6px}
+  .goalrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .goalrow span.nm{flex:1;font-size:.88rem;display:flex;align-items:center;gap:8px}
+  .goalrow input{width:110px;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px;font-size:.95rem;font-family:inherit}
+  select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:12px;font-size:1rem;font-family:inherit}
+  /* ===== Year in review (ملخص السنة) ===== */
+  .yr-open{width:100%;border:none;border-radius:16px;padding:16px;margin-bottom:16px;cursor:pointer;font-family:inherit;
+        font-size:1.05rem;font-weight:800;color:#1a0b2e;background:linear-gradient(120deg,#ffd84d,#ff7a59 45%,#ff6ec7 75%,#a66cff);
+        box-shadow:0 6px 24px #ff6ec733}
+  .yr{position:fixed;inset:0;z-index:60;background:#05080c;display:none;flex-direction:column;align-items:center;
+      padding:12px 12px 18px;gap:10px}
+  .yr.show{display:flex}
+  .yr-top{width:100%;max-width:560px}
+  .yr-prog{display:flex;gap:5px;margin-bottom:10px}
+  .yr-prog i{flex:1;height:4px;border-radius:3px;background:#ffffff33}
+  .yr-prog i.on{background:#fff}
+  .yr-bar{display:flex;align-items:center;gap:8px}
+  .yr-bar select{width:auto;padding:7px 12px;border-radius:18px;font-size:.9rem;font-weight:700;background:var(--card)}
+  .yr-tag{font-size:.75rem;color:#ffd84d;border:1px solid #ffd84d66;border-radius:12px;padding:3px 9px}
+  .yr-x{margin-inline-start:auto;background:none;border:none;color:#fff;font-size:1.9rem;cursor:pointer;line-height:1;padding:0 6px}
+  .yr-stage{position:relative;flex:1;min-height:0;width:100%;max-width:560px;display:flex;align-items:center;justify-content:center}
+  .yr-stage canvas{max-width:100%;max-height:100%;aspect-ratio:4/5;border-radius:22px;box-shadow:0 10px 40px #0009;display:block}
+  .yr-tap{position:absolute;top:0;bottom:0;width:50%;cursor:pointer}
+  .yr-tap.l{left:0} .yr-tap.r{right:0}
+  .yr-act{display:flex;gap:10px;width:100%;max-width:560px}
+  .yr-act button{flex:1;border:none;border-radius:14px;padding:14px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .yr-act .s1{background:#fff;color:#111}
+  .yr-act .s2{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+  .yr-empty{color:var(--mut);text-align:center;padding:30px 20px;max-width:420px;display:none;flex-direction:column;gap:16px;align-items:center;margin:auto}
+  .yr-empty.show{display:flex}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="logo">💡</span><span id="appname">مصاريفي</span></div>
+    <div class="hdr-r">
+      <select class="langsel" id="langSel" onchange="setLang(this.value)"></select>
+      <button class="icobtn" id="setBtn" onclick="openSet()" aria-label="settings">⚙️</button>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="mo" id="heroMonth">—</div>
+    <div class="lbl" id="t_total">إجمالي هذا الشهر</div>
+    <div><span class="big" id="heroTotal">0</span> <span class="cur" id="heroCur">JOD</span></div>
+    <div class="delta" id="heroDelta"></div>
+    <div class="saved" id="heroSaved"></div>
+  </div>
+
+  <div id="remindBox"></div>
+  <div id="alertBox"></div>
+  <div class="grid" id="catGrid"></div>
+
+  <div class="sec-title" id="t_trend">الصرف شهر بشهر</div>
+  <div class="chart"><div id="chartArea"><div class="empty" id="t_empty">لسه ما في بيانات</div></div></div>
+
+  <button class="yr-open" id="yrBtn" onclick="openYear()">✨ ملخص سنتك</button>
+
+  <div class="foot" id="t_foot">بياناتك محفوظة على جهازك فقط · أداة مجانية</div>
+</div>
+
+<div class="fab">
+  <button class="btn btn-add" onclick="openSheet()" id="t_addbtn">+ أضف مصاريف الشهر</button>
+  <button class="btn btn-don" onclick="donate()" id="t_donbtn">❤️ دعم</button>
+</div>
+
+<div class="ov" id="ov">
+  <div class="sheet">
+    <button class="x" onclick="closeSheet()">×</button>
+    <h3 id="t_sheet">مصاريف الشهر</h3>
+    <div class="hint" id="t_sheethint">دخّل المبالغ اللي دفعتها</div>
+    <div class="field">
+      <div class="row2">
+        <div><label id="t_month">الشهر</label><input type="month" id="inMonth"></div>
+        <div><label id="t_curlbl">العملة</label>
+          <select id="inCur">
+            <option>JOD</option><option>SAR</option><option>USD</option><option>EUR</option>
+            <option>AED</option><option>EGP</option><option>GBP</option><option>KWD</option>
+            <option>QAR</option><option>TRY</option><option>INR</option><option>IDR</option>
+            <option>BRL</option><option>RUB</option><option>PKR</option><option>CNY</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label><span class="dot" style="background:#f5b30122;color:var(--elec)">⚡</span><span id="t_elec">كهرباء</span></label><input type="number" inputmode="decimal" id="inElec" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#3a8ee622;color:var(--water)">💧</span><span id="t_water">ماء</span></label><input type="number" inputmode="decimal" id="inWater" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#e8604c22;color:var(--fuel)">⛽</span><span id="t_fuel">وقود</span></label><input type="number" inputmode="decimal" id="inFuel" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#28c0a822;color:var(--net)">🌐</span><span id="t_net">إنترنت</span></label><input type="number" inputmode="decimal" id="inNet" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#6cc24a22;color:var(--food)">🛒</span><span id="t_food">طعام</span></label><input type="number" inputmode="decimal" id="inFood" placeholder="0"></div>
+    <div class="field">
+      <label><span class="dot" style="background:#a56cf022;color:var(--custom)">➕</span><span id="t_customlbl">بند إضافي (اختياري)</span></label>
+      <div class="row2">
+        <input type="text" id="inCustomName" placeholder="غاز / اشتراكات...">
+        <input type="number" inputmode="decimal" id="inCustomVal" placeholder="0">
+      </div>
+    </div>
+    <button class="save" onclick="saveMonth()" id="t_save">حفظ</button>
+  </div>
+</div>
+
+<div class="ov" id="ovDon">
+  <div class="sheet">
+    <button class="x" onclick="closeDon()">×</button>
+    <h3 id="t_dontitle">دعم الأداة</h3>
+    <div class="hint" id="t_donhint">هالأداة مجانية للكل — اختَر كيف بتحب تشارك</div>
+    <button class="save" style="margin-top:4px" onclick="donateNow()" id="t_donnow">❤️ تبرّع الآن</button>
+    <button class="save" style="background:var(--card2);color:var(--txt);border:1px solid var(--line)" onclick="requestDon()" id="t_donreq">🙏 اطلب تبرّع</button>
+  </div>
+</div>
+
+<!-- ===== Year in review overlay ===== -->
+<div class="yr" id="yr">
+  <div class="yr-top">
+    <div class="yr-prog" id="yrProg"></div>
+    <div class="yr-bar"><select id="yrYear" onchange="yrPickYear(this.value)"></select><span class="yr-tag" id="yrTag" style="display:none"></span><button class="yr-x" onclick="closeYear()">×</button></div>
+  </div>
+  <div class="yr-stage" id="yrStage">
+    <canvas id="yrCv" width="1080" height="1350"></canvas>
+    <div class="yr-tap l" onclick="yrTap('l')"></div><div class="yr-tap r" onclick="yrTap('r')"></div>
+  </div>
+  <div class="yr-empty" id="yrEmpty"><div id="yrNone"></div><button class="save" id="yrDemoBtn" onclick="yrDemo()"></button></div>
+  <div class="yr-act" id="yrAct"><button class="s1" id="yrShareBtn" onclick="yrShare()"></button><button class="s2" id="yrSaveBtn" onclick="yrSave()"></button></div>
+</div>
+
+<div class="ov" id="ovSet">
+  <div class="sheet">
+    <button class="x" onclick="closeSet()">×</button>
+    <h3 id="t_set">الإعدادات</h3>
+    <button class="save" id="t_install" style="display:none" onclick="doInstall()">📲</button>
+    <div class="note" id="t_ios" style="display:none"></div>
+
+    <div class="sgroup">
+      <h4 id="t_goalSec"></h4>
+      <div class="hint" id="t_goalHint"></div>
+      <div id="goalList"></div>
+    </div>
+
+    <div class="sgroup">
+      <h4 id="t_remSec"></h4>
+      <div class="field"><label id="t_remDay"></label><select id="inRemDay" onchange="setRemDay(this.value)"></select></div>
+      <button class="sbtn" id="t_remCal" onclick="downloadICS()"></button>
+      <button class="sbtn" id="t_remNotif" onclick="enableNotif()"></button>
+      <div class="note" id="t_notifNote"></div>
+    </div>
+
+    <div class="sgroup">
+      <h4 id="t_dataSec"></h4>
+      <div class="row2"><button class="sbtn" id="t_exp" onclick="exportData()"></button><button class="sbtn" id="t_imp" onclick="inImport.click()"></button></div>
+      <input type="file" id="inImport" accept="application/json,.json" style="display:none" onchange="importData(this)">
+    </div>
+    <button class="save" id="t_done" onclick="saveGoals();closeSet()"></button>
+  </div>
+</div>
+
+<script>
+// Each language is just a row in this table — adding a new one = translate ~18 strings.
+const STR={
+ ar:{name:"العربية",dir:"rtl",loc:"ar-EG",appname:"مصاريفي",total:"إجمالي هذا الشهر",trend:"الصرف شهر بشهر",empty:"لسه ما في بيانات — أضف أول شهر",foot:"بياناتك محفوظة على جهازك فقط · أداة مجانية",addbtn:"+ أضف مصاريف الشهر",sheet:"مصاريف الشهر",sheethint:"دخّل المبالغ اللي دفعتها — اللي ما دفعت فيه خلّيه فاضي",month:"الشهر",curlbl:"العملة",elec:"كهرباء",water:"ماء",fuel:"وقود",net:"إنترنت",customlbl:"بند إضافي (اختياري)",save:"حفظ",customph:"غاز / اشتراكات...",vsLast:"عن الشهر الماضي",noPrev:"أول شهر مسجّل",alert:(c,p)=>`انتبه: ${c} ارتفع ${p}% عن الشهر الماضي — يمكن في هدر أو تسريب`},
+ en:{name:"English",dir:"ltr",loc:"en-US",appname:"Masareef",total:"This month's total",trend:"Spending month by month",empty:"No data yet — add your first month",foot:"Your data stays on your device only · Free tool",addbtn:"+ Add this month",sheet:"Monthly spending",sheethint:"Enter what you paid — leave blank what you didn't",month:"Month",curlbl:"Currency",elec:"Electricity",water:"Water",fuel:"Fuel",net:"Internet",customlbl:"Extra item (optional)",save:"Save",customph:"Gas / subscriptions...",vsLast:"vs last month",noPrev:"First recorded month",alert:(c,p)=>`Heads up: ${c} rose ${p}% vs last month — possible waste or a leak`},
+ es:{name:"Español",dir:"ltr",loc:"es-ES",appname:"Masareef",total:"Total de este mes",trend:"Gasto mes a mes",empty:"Aún no hay datos — añade tu primer mes",foot:"Tus datos quedan solo en tu dispositivo · Herramienta gratuita",addbtn:"+ Añadir este mes",sheet:"Gasto mensual",sheethint:"Introduce lo que pagaste — deja en blanco lo que no",month:"Mes",curlbl:"Moneda",elec:"Electricidad",water:"Agua",fuel:"Combustible",net:"Internet",customlbl:"Elemento extra (opcional)",save:"Guardar",customph:"Gas / suscripciones...",vsLast:"vs mes pasado",noPrev:"Primer mes registrado",alert:(c,p)=>`Atención: ${c} subió ${p}% vs el mes pasado — posible desperdicio o fuga`},
+ fr:{name:"Français",dir:"ltr",loc:"fr-FR",appname:"Masareef",total:"Total de ce mois",trend:"Dépenses mois par mois",empty:"Pas encore de données — ajoutez votre premier mois",foot:"Vos données restent sur votre appareil · Outil gratuit",addbtn:"+ Ajouter ce mois",sheet:"Dépenses mensuelles",sheethint:"Saisissez ce que vous avez payé — laissez le reste vide",month:"Mois",curlbl:"Devise",elec:"Électricité",water:"Eau",fuel:"Carburant",net:"Internet",customlbl:"Élément supplémentaire (optionnel)",save:"Enregistrer",customph:"Gaz / abonnements...",vsLast:"vs mois dernier",noPrev:"Premier mois enregistré",alert:(c,p)=>`Attention : ${c} a augmenté de ${p}% vs le mois dernier — gaspillage ou fuite possible`},
+ pt:{name:"Português",dir:"ltr",loc:"pt-BR",appname:"Masareef",total:"Total deste mês",trend:"Gastos mês a mês",empty:"Ainda sem dados — adicione seu primeiro mês",foot:"Seus dados ficam só no seu dispositivo · Ferramenta gratuita",addbtn:"+ Adicionar este mês",sheet:"Gastos mensais",sheethint:"Digite o que pagou — deixe em branco o que não pagou",month:"Mês",curlbl:"Moeda",elec:"Eletricidade",water:"Água",fuel:"Combustível",net:"Internet",customlbl:"Item extra (opcional)",save:"Salvar",customph:"Gás / assinaturas...",vsLast:"vs mês passado",noPrev:"Primeiro mês registrado",alert:(c,p)=>`Atenção: ${c} subiu ${p}% vs o mês passado — possível desperdício ou vazamento`},
+ de:{name:"Deutsch",dir:"ltr",loc:"de-DE",appname:"Masareef",total:"Gesamt diesen Monat",trend:"Ausgaben Monat für Monat",empty:"Noch keine Daten — füge deinen ersten Monat hinzu",foot:"Deine Daten bleiben nur auf deinem Gerät · Kostenloses Tool",addbtn:"+ Diesen Monat hinzufügen",sheet:"Monatliche Ausgaben",sheethint:"Gib ein, was du bezahlt hast — Rest leer lassen",month:"Monat",curlbl:"Währung",elec:"Strom",water:"Wasser",fuel:"Kraftstoff",net:"Internet",customlbl:"Zusätzlicher Posten (optional)",save:"Speichern",customph:"Gas / Abos...",vsLast:"vs. letzter Monat",noPrev:"Erster erfasster Monat",alert:(c,p)=>`Achtung: ${c} stieg um ${p}% vs. letzter Monat — mögliche Verschwendung oder ein Leck`},
+ tr:{name:"Türkçe",dir:"ltr",loc:"tr-TR",appname:"Masareef",total:"Bu ayın toplamı",trend:"Ay ay harcama",empty:"Henüz veri yok — ilk ayını ekle",foot:"Verilerin yalnızca cihazında kalır · Ücretsiz araç",addbtn:"+ Bu ayı ekle",sheet:"Aylık harcama",sheethint:"Ödediğini gir — ödemediğini boş bırak",month:"Ay",curlbl:"Para birimi",elec:"Elektrik",water:"Su",fuel:"Yakıt",net:"İnternet",customlbl:"Ek kalem (isteğe bağlı)",save:"Kaydet",customph:"Gaz / abonelikler...",vsLast:"geçen aya göre",noPrev:"İlk kayıtlı ay",alert:(c,p)=>`Dikkat: ${c} geçen aya göre %${p} arttı — israf veya sızıntı olabilir`},
+ ru:{name:"Русский",dir:"ltr",loc:"ru-RU",appname:"Masareef",total:"Итого за месяц",trend:"Расходы по месяцам",empty:"Пока нет данных — добавьте первый месяц",foot:"Ваши данные хранятся только на устройстве · Бесплатный инструмент",addbtn:"+ Добавить месяц",sheet:"Расходы за месяц",sheethint:"Введите оплаченное — остальное оставьте пустым",month:"Месяц",curlbl:"Валюта",elec:"Электричество",water:"Вода",fuel:"Топливо",net:"Интернет",customlbl:"Доп. статья (необязательно)",save:"Сохранить",customph:"Газ / подписки...",vsLast:"к прошлому месяцу",noPrev:"Первый записанный месяц",alert:(c,p)=>`Внимание: ${c} вырос на ${p}% к прошлому месяцу — возможны перерасход или утечка`},
+ id:{name:"Bahasa Indonesia",dir:"ltr",loc:"id-ID",appname:"Masareef",total:"Total bulan ini",trend:"Pengeluaran per bulan",empty:"Belum ada data — tambahkan bulan pertama",foot:"Data Anda tersimpan hanya di perangkat · Alat gratis",addbtn:"+ Tambah bulan ini",sheet:"Pengeluaran bulanan",sheethint:"Masukkan yang Anda bayar — kosongkan yang tidak",month:"Bulan",curlbl:"Mata uang",elec:"Listrik",water:"Air",fuel:"Bahan bakar",net:"Internet",customlbl:"Item tambahan (opsional)",save:"Simpan",customph:"Gas / langganan...",vsLast:"vs bulan lalu",noPrev:"Bulan pertama tercatat",alert:(c,p)=>`Perhatian: ${c} naik ${p}% vs bulan lalu — mungkin pemborosan atau kebocoran`},
+ hi:{name:"हिन्दी",dir:"ltr",loc:"hi-IN",appname:"Masareef",total:"इस महीने का कुल",trend:"महीने-दर-महीने खर्च",empty:"अभी कोई डेटा नहीं — अपना पहला महीना जोड़ें",foot:"आपका डेटा केवल आपके डिवाइस पर रहता है · मुफ़्त टूल",addbtn:"+ यह महीना जोड़ें",sheet:"मासिक खर्च",sheethint:"जो चुकाया वह भरें — बाकी खाली छोड़ें",month:"महीना",curlbl:"मुद्रा",elec:"बिजली",water:"पानी",fuel:"ईंधन",net:"इंटरनेट",customlbl:"अतिरिक्त मद (वैकल्पिक)",save:"सहेजें",customph:"गैस / सदस्यता...",vsLast:"पिछले महीने से",noPrev:"पहला दर्ज महीना",alert:(c,p)=>`ध्यान दें: ${c} पिछले महीने से ${p}% बढ़ा — संभव बर्बादी या रिसाव`},
+ ur:{name:"اردو",dir:"rtl",loc:"ur-PK",appname:"مصاریف",total:"اس مہینے کا کل",trend:"ماہ بہ ماہ خرچ",empty:"ابھی کوئی ڈیٹا نہیں — پہلا مہینہ شامل کریں",foot:"آپ کا ڈیٹا صرف آپ کے آلے پر رہتا ہے · مفت ٹول",addbtn:"+ یہ مہینہ شامل کریں",sheet:"ماہانہ خرچ",sheethint:"جو ادا کیا وہ درج کریں — باقی خالی چھوڑیں",month:"مہینہ",curlbl:"کرنسی",elec:"بجلی",water:"پانی",fuel:"ایندھن",net:"انٹرنیٹ",customlbl:"اضافی مد (اختیاری)",save:"محفوظ کریں",customph:"گیس / سبسکرپشن...",vsLast:"پچھلے مہینے کے مقابلے",noPrev:"پہلا ریکارڈ شدہ مہینہ",alert:(c,p)=>`خیال رکھیں: ${c} پچھلے مہینے سے ${p}% بڑھا — ممکنہ ضیاع یا رساؤ`},
+ zh:{name:"中文",dir:"ltr",loc:"zh-CN",appname:"Masareef",total:"本月总计",trend:"每月支出",empty:"暂无数据 — 添加第一个月",foot:"你的数据仅保存在本设备 · 免费工具",addbtn:"+ 添加本月",sheet:"每月支出",sheethint:"输入已支付的金额 — 未支付的留空",month:"月份",curlbl:"货币",elec:"电费",water:"水费",fuel:"燃油",net:"网络",customlbl:"附加项目（可选）",save:"保存",customph:"燃气 / 订阅...",vsLast:"较上月",noPrev:"首个记录月份",alert:(c,p)=>`注意：${c} 较上月上涨 ${p}% — 可能存在浪费或泄漏`}
+};
+let lang='ar';
+// Food name per language (kept separate so the main table stays tidy)
+const FOOD={ar:"طعام",en:"Food",es:"Comida",fr:"Nourriture",pt:"Alimentação",de:"Lebensmittel",tr:"Gıda",ru:"Продукты",id:"Makanan",hi:"भोजन",ur:"کھانا",zh:"食品"};
+function foodName(){return FOOD[lang]||FOOD.en}
+function catName(k){return k==='food'?foodName():STR[lang][k]}
+const ICON={elec:'⚡',water:'💧',fuel:'⛽',net:'🌐',food:'🛒',custom:'➕'};
+const COLOR={elec:'var(--elec)',water:'var(--water)',fuel:'var(--fuel)',net:'var(--net)',food:'var(--food)',custom:'var(--custom)'};
+
+// build language dropdown
+const sel=document.getElementById('langSel');
+Object.keys(STR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=STR[k].name;sel.appendChild(o)});
+
+function load(){try{return JSON.parse(localStorage.getItem('masareef')||'[]')}catch(e){return []}}
+function save(d){try{localStorage.setItem('masareef',JSON.stringify(d))}catch(e){}}
+let data=load();
+
+function setLang(l){
+  lang=l;const S=STR[l];
+  document.documentElement.lang=l;document.documentElement.dir=S.dir;
+  document.getElementById('langSel').value=l;
+  appname.textContent=S.appname; t_total.textContent=S.total; t_trend.textContent=S.trend;
+  t_foot.textContent=S.foot; t_addbtn.textContent=S.addbtn; t_sheet.textContent=S.sheet;
+  t_sheethint.textContent=S.sheethint; t_month.textContent=S.month; t_curlbl.textContent=S.curlbl;
+  t_elec.textContent=S.elec; t_water.textContent=S.water; t_fuel.textContent=S.fuel; t_net.textContent=S.net;
+  t_food.textContent=foodName();
+  t_customlbl.textContent=S.customlbl; t_save.textContent=S.save; inCustomName.placeholder=S.customph;
+  t_donbtn.textContent=(DON[l]||DON.en).btn;
+  yrBtn.textContent=(YR[l]||YR.en).btn;
+  if(document.getElementById('yr').classList.contains('show'))yrBuildYears();
+  try{localStorage.setItem('masareef_lang',l)}catch(e){}
+  if(typeof syncSWState==='function')syncSWState();
+  render();
+}
+function fmt(n){try{return(Math.round(n*100)/100).toLocaleString(STR[lang].loc)}catch(e){return Math.round(n*100)/100}}
+function monthName(ym){
+  if(!ym)return'—';const[y,m]=ym.split('-');const d=new Date(y,m-1,1);
+  try{return d.toLocaleDateString(STR[lang].loc,{month:'short',year:'numeric'})}catch(e){return ym}
+}
+function total(m){return (m.elec||0)+(m.water||0)+(m.fuel||0)+(m.net||0)+(m.food||0)+((m.custom&&m.custom.val)||0)}
+
+function render(){
+  const S=STR[lang];
+  data.sort((a,b)=>a.month<b.month?-1:1);
+  const last=data[data.length-1],prev=data[data.length-2];
+  if(last){
+    heroMonth.textContent=monthName(last.month);heroTotal.textContent=fmt(total(last));heroCur.textContent=last.cur;
+    if(prev){
+      const d=total(last)-total(prev);const pct=total(prev)?Math.round(d/total(prev)*100):0;
+      heroDelta.className='delta '+(d>0?'up':'down');
+      heroDelta.textContent=(d>0?'▲ +':'▼ ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'% '+S.vsLast+')';
+    }else{heroDelta.className='delta';heroDelta.textContent=S.noPrev}
+  }else{heroMonth.textContent='—';heroTotal.textContent='0';heroDelta.textContent=''}
+
+  catGrid.innerHTML='';
+  const keys=['elec','water','fuel','net','food'];
+  if(last&&last.custom&&last.custom.name)keys.push('custom');
+  keys.forEach(k=>{
+    const v=last?(k==='custom'?(last.custom.val||0):(last[k]||0)):0;
+    const name=k==='custom'?last.custom.name:catName(k);
+    let sub='';
+    if(prev&&last){const pv=k==='custom'?(prev.custom?prev.custom.val:0):(prev[k]||0);
+      if(pv){const dp=Math.round((v-pv)/pv*100);sub=(dp>0?'▲ +':dp<0?'▼ ':'= ')+Math.abs(dp)+'%'}}
+    catGrid.innerHTML+=`<div class="cat" data-k="${k}"><div class="top"><span class="dot" style="background:${COLOR[k]}22;color:${COLOR[k]}">${ICON[k]}</span><span class="nm">${esc(name)}</span></div><div class="val">${fmt(v)} <span style="font-size:.7rem;color:var(--mut)">${last?last.cur:''}</span></div><div class="sub">${sub}</div></div>`;
+  });
+
+  alertBox.innerHTML='';
+  if(last&&prev){let worst=null;
+    ['elec','water','fuel','net','food'].forEach(k=>{const pv=prev[k]||0,v=last[k]||0;
+      if(pv>0){const pct=Math.round((v-pv)/pv*100);if(pct>=30&&(!worst||pct>worst.pct))worst={k,pct}}});
+    if(worst)alertBox.innerHTML=`<div class="alert">⚠️ <span>${S.alert(catName(worst.k),worst.pct)}</span></div>`;
+  }
+
+  renderExtras();
+  const area=document.getElementById('chartArea');
+  if(data.length===0){area.innerHTML=`<div class="empty">${S.empty}</div>`;return}
+  const show=data.slice(-6),max=Math.max(...show.map(total),1);
+  let html='<div class="bars">';
+  show.forEach(m=>{const h=Math.round(total(m)/max*100);
+    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}%"></div><span class="barlbl">${monthName(m.month)}</span></div>`});
+  html+='</div>';area.innerHTML=html;
+}
+
+function openSheet(){
+  const ym=localYM();inMonth.value=ym;
+  const ex=data.find(d=>d.month===ym);
+  if(ex){inElec.value=ex.elec||'';inWater.value=ex.water||'';inFuel.value=ex.fuel||'';inNet.value=ex.net||'';inFood.value=ex.food||'';
+    inCur.value=ex.cur;inCustomName.value=ex.custom?ex.custom.name:'';inCustomVal.value=ex.custom?ex.custom.val:''}
+  else{inElec.value='';inWater.value='';inFuel.value='';inNet.value='';inFood.value='';inCustomName.value='';inCustomVal.value='';
+    if(data.length)inCur.value=data[data.length-1].cur}
+  ov.classList.add('show');
+}
+function closeSheet(){ov.classList.remove('show')}
+function num(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v}
+function saveMonth(){
+  const ym=inMonth.value;if(!ym){closeSheet();return}
+  const rec={month:ym,cur:inCur.value,elec:num('inElec'),water:num('inWater'),fuel:num('inFuel'),net:num('inNet'),food:num('inFood'),
+    custom:{name:inCustomName.value.trim(),val:num('inCustomVal')}};
+  const i=data.findIndex(d=>d.month===ym);if(i>=0)data[i]=rec;else data.push(rec);
+  save(data);syncSWState();render();closeSheet();
+}
+const DON={
+ ar:{btn:"❤️ دعم",title:"دعم الأداة",hint:"هالأداة مجانية للكل — اختَر كيف بتحب تشارك",now:"❤️ تبرّع الآن",req:"🙏 اطلب تبرّع",
+     nowMsg:"هون بينفتح رابط التبرّع (Ko-fi / Buy Me a Coffee) لدعم استمرار الأداة مجانية ❤️",
+     reqMsg:"هون المحتاج بيقدر يسجّل طلب تبرّع موثّق — بننفّذها بعدين مع آلية تحقّق عشان نضمن إنها آمنة 🙏"},
+ en:{btn:"❤️ Support",title:"Support the tool",hint:"This tool is free for everyone — choose how you'd like to take part",now:"❤️ Donate now",req:"🙏 Request a donation",
+     nowMsg:"This opens the donation link (Ko-fi / Buy Me a Coffee) to keep the tool free ❤️",
+     reqMsg:"Here someone in need can file a verified donation request — we'll build this later with a trust/verification step 🙏"}
+};
+function don(){return DON[lang]||DON.en}
+function donate(){const S=don();t_dontitle.textContent=S.title;t_donhint.textContent=S.hint;t_donnow.textContent=S.now;t_donreq.textContent=S.req;ovDon.classList.add('show')}
+function closeDon(){ovDon.classList.remove('show')}
+function donateNow(){alert(don().nowMsg)}
+function requestDon(){alert(don().reqMsg)}
+
+// ===== Year in review (ملخص السنة) =====
+// Cards are drawn straight onto a canvas, so what you see is exactly the image that gets shared.
+// Texts exist in Arabic + English for now; other languages fall back to English (same as the donation texts).
+const YR={
+ ar:{btn:"✨ ملخص سنتك",share:"📤 شارك البطاقة",save:"⬇️ حفظ كصورة",demo:"✨ جرّب ببيانات تجريبية",demoTag:"بيانات تجريبية",
+  none:"لسه ما في بيانات كفاية للملخص. سجّل مصاريف شهر واحد على الأقل، أو شوف كيف بيطلع الملخص ببيانات تجريبية.",
+  shareText:y=>`ملخص مصاريفي لسنة ${y} 💡`,
+  introK:"ملخص سنتك",introU:"",introL:(n,t)=>[`سجّلت مصاريف ${n} شهر`,`ومجموعها ${t}`],
+  elecK:"⚡ أغلى شهر كهرباء",elecL:(m,p)=>[`فاتورة ${m} كانت الأعلى بالسنة`,p?`أعلى من معدّلك الشهري بـ ${p}%`:""],
+  fuelDownK:"⛽ وفّرت على الوقود",fuelUpK:"⛽ الوقود غلي عليك",
+  fuelL:(a,b)=>[`معدّلك الشهري صار ${b}`,`بعد ما كان ${a} أول السنة`],
+  shareK:"🥧 وين راحت مصاريفك",shareL:c=>[`من مصاريفك راحت على ${c}`],
+  jumpK:"📈 أكبر قفزة بالسنة",jumpL:(c,m1,m2,a,b)=>[`${c} بين ${m1} و${m2}`,`من ${a} لـ ${b}`],
+  cheapK:"🌱 أوفر شهر عندك",cheapL:(m,p)=>[`${m} كان أخف شهر على جيبتك`,p?`أقل من معدّلك بـ ${p}%`:""],
+  outroK:"🎉 هاي سنتك",outroL:a=>[`معدّلك الشهري ${a}`,"شكراً إنك بتتابع مصاريفك"],
+  extra:"بنود إضافية"},
+ en:{btn:"✨ Your year in review",share:"📤 Share card",save:"⬇️ Save image",demo:"✨ Try it with sample data",demoTag:"Sample data",
+  none:"Not enough data for a summary yet. Add at least one month, or see how it looks with sample data.",
+  shareText:y=>`My ${y} spending, wrapped 💡`,
+  introK:"Your year in review",introU:"",introL:(n,t)=>[`You logged ${n} months`,`totalling ${t}`],
+  elecK:"⚡ Priciest electricity month",elecL:(m,p)=>[`${m} had your highest bill`,p?`${p}% above your monthly average`:""],
+  fuelDownK:"⛽ You saved on fuel",fuelUpK:"⛽ Fuel cost you more",
+  fuelL:(a,b)=>[`Your monthly average is now ${b}`,`down from ${a} early in the year`],
+  shareK:"🥧 Where it went",shareL:c=>[`of your spending went on ${c}`],
+  jumpK:"📈 Biggest jump of the year",jumpL:(c,m1,m2,a,b)=>[`${c}, ${m1} → ${m2}`,`from ${a} to ${b}`],
+  cheapK:"🌱 Your lightest month",cheapL:(m,p)=>[`${m} was easiest on your wallet`,p?`${p}% below your average`:""],
+  outroK:"🎉 That was your year",outroL:a=>[`Monthly average: ${a}`,"Thanks for keeping track"],
+  extra:"Extra items"}
+};
+// fuel "up" text in English reads wrong with "down from" — fix wording per direction
+YR.en.fuelLUp=(a,b)=>[`Your monthly average is now ${b}`,`up from ${a} early in the year`];
+YR.ar.fuelLUp=YR.ar.fuelL;
+const HEX={elec:'#f5b301',water:'#3a8ee6',fuel:'#e8604c',net:'#28c0a8',food:'#6cc24a',custom:'#a56cf0'};
+const YFONT="system-ui,'Segoe UI',Tahoma,sans-serif";
+const CW=1080,CH=1350;
+let yrState={src:[],demo:false,year:null,cards:[],i:0};
+
+function yrL(){return YR[lang]?lang:'en'}
+function yrS(){return YR[yrL()]}
+function yrMonth(ym){const[y,m]=ym.split('-');try{return new Date(y,m-1,1).toLocaleDateString(STR[yrL()].loc,{month:'long'})}catch(e){return ym}}
+function yrFmt(n){try{return(Math.round(n)).toLocaleString(STR[yrL()].loc)}catch(e){return Math.round(n)}}
+function yrYearTxt(y){try{return(+y).toLocaleString(STR[yrL()].loc,{useGrouping:false})}catch(e){return y}}
+function yrPos(n){n=Math.round(n);return n>0?yrFmt(n):''}
+function yrPct(n){return yrFmt(Math.abs(n))}
+function yrCat(k){const l=yrL();if(k==='food')return FOOD[l];if(k==='custom')return yrS().extra;return STR[l][k]}
+
+// Sample year: summer/winter electricity peaks, fuel going down — only shown, never saved.
+function yrDemoData(){
+  const y=new Date().getFullYear(),E=[62,58,41,33,36,55,78,84,61,38,47,66],F=[95,92,90,88,80,76,72,70,66,64,61,60],
+        Wt=[14,13,13,15,17,21,24,25,20,16,14,14],Fd=[210,195,220,205,230,260,240,235,215,225,210,280];
+  return E.map((e,i)=>({month:`${y}-${String(i+1).padStart(2,'0')}`,cur:'JOD',elec:e,water:Wt[i],fuel:F[i],net:25,food:Fd[i],
+    custom:{name:'',val:i===8?120:0}}));
+}
+
+function openYear(){
+  yrState.demo=false;yrState.src=data.slice();
+  yrBuildYears();
+  document.getElementById('yr').classList.add('show');
+}
+function closeYear(){document.getElementById('yr').classList.remove('show')}
+function yrDemo(){yrState.demo=true;yrState.src=yrDemoData();yrBuildYears()}
+function yrBuildYears(){
+  const S=yrS(),years=[...new Set(yrState.src.map(m=>m.month.slice(0,4)))].sort();
+  yrShareBtn.textContent=S.share;yrSaveBtn.textContent=S.save;yrDemoBtn.textContent=S.demo;yrNone.textContent=S.none;
+  yrTag.textContent=S.demoTag;yrTag.style.display=yrState.demo?'':'none';
+  const has=years.length>0;
+  yrEmpty.classList.toggle('show',!has);
+  yrStage.style.display=has?'':'none';yrAct.style.display=has?'':'none';yrYear.style.display=has?'':'none';
+  yrProg.innerHTML='';
+  if(!has)return;
+  yrYear.innerHTML='';years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;yrYear.appendChild(o)});
+  const pick=years.includes(yrState.year)?yrState.year:years[years.length-1];
+  yrYear.value=pick;yrPickYear(pick);
+}
+function yrPickYear(y){yrState.year=y;yrState.cards=yrCards(y);yrState.i=0;yrShow()}
+
+function yrCards(Y){
+  const S=yrS();
+  let ms=yrState.src.filter(m=>m.month.startsWith(Y));
+  // Mixed currencies can't be added up — use the currency used most that year.
+  const cnt={};ms.forEach(m=>cnt[m.cur]=(cnt[m.cur]||0)+1);
+  const C=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  ms=ms.filter(m=>m.cur===C).sort((a,b)=>a.month<b.month?-1:1);
+  const money=v=>`${yrFmt(v)} ${C}`;
+  const n=ms.length,tot=ms.reduce((s,m)=>s+total(m),0),avg=tot/n;
+  const cards=[];
+
+  cards.push({bg:['#ff7a59','#ffb347'],ink:'#2a0f05',kicker:S.introK,emoji:'💡',big:yrYearTxt(Y),lines:S.introL(yrFmt(n),money(tot))});
+
+  const el=ms.filter(m=>m.elec>0);
+  if(el.length){const mx=el.reduce((a,b)=>b.elec>a.elec?b:a),ea=el.reduce((s,m)=>s+m.elec,0)/el.length;
+    cards.push({bg:['#ffe259','#ffa751'],ink:'#2b1a00',kicker:S.elecK,emoji:'⚡',big:yrFmt(mx.elec),unit:C,
+      lines:S.elecL(yrMonth(mx.month),yrPos((mx.elec-ea)/ea*100)),bars:{vals:ms.map(m=>m.elec||0),hi:ms.indexOf(mx)}});}
+
+  const fu=ms.filter(m=>m.fuel>0);
+  if(fu.length>=2){const h=Math.floor(fu.length/2),A=fu.slice(0,h),B=fu.slice(fu.length-h);
+    const a=A.reduce((s,m)=>s+m.fuel,0)/A.length,b=B.reduce((s,m)=>s+m.fuel,0)/B.length,p=Math.round((a-b)/a*100);
+    if(p!==0){const down=p>0;
+      cards.push({bg:down?['#3ee0b0','#1fa2ff']:['#ff6b6b','#ff9a76'],ink:down?'#03201c':'#2a0505',kicker:down?S.fuelDownK:S.fuelUpK,emoji:'⛽',
+        big:(down?'−':'+')+yrPct(p)+'%',lines:(down?S.fuelL:S.fuelLUp)(money(a),money(b)),bars:{vals:ms.map(m=>m.fuel||0),hi:-1}});}}
+
+  const keys=['elec','water','fuel','net','food','custom'],sums={};
+  keys.forEach(k=>sums[k]=ms.reduce((s,m)=>s+(k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)),0));
+  if(tot>0){const top=keys.reduce((a,b)=>sums[b]>sums[a]?b:a);
+    cards.push({bg:['#a66cff','#ff6ec7'],ink:'#ffffff',kicker:S.shareK,emoji:ICON[top]==='➕'?'🧾':ICON[top],big:yrPct(sums[top]/tot*100)+'%',
+      lines:S.shareL(yrCat(top)),share:keys.filter(k=>sums[k]>0).map(k=>({k,v:sums[k]/tot})).sort((a,b)=>b.v-a.v)});}
+
+  let jump=null;
+  for(let i=1;i<n;i++)['elec','water','fuel','net','food'].forEach(k=>{const pv=ms[i-1][k]||0,v=ms[i][k]||0;
+    if(pv>0){const p=Math.round((v-pv)/pv*100);if(!jump||p>jump.p)jump={k,p,i,pv,v}}});
+  if(jump&&jump.p>=20)cards.push({bg:['#ff5f6d','#ffc371'],ink:'#2a0505',kicker:S.jumpK,emoji:ICON[jump.k],big:'+'+yrPct(jump.p)+'%',
+    lines:S.jumpL(yrCat(jump.k),yrMonth(ms[jump.i-1].month),yrMonth(ms[jump.i].month),money(jump.pv),money(jump.v))});
+
+  if(n>=2){const lo=ms.reduce((a,b)=>total(b)<total(a)?b:a);
+    cards.push({bg:['#56ccf2','#2f80ed'],ink:'#ffffff',kicker:S.cheapK,emoji:'🌱',big:yrFmt(total(lo)),unit:C,
+      lines:S.cheapL(yrMonth(lo.month),yrPos((avg-total(lo))/avg*100)),bars:{vals:ms.map(total),hi:ms.indexOf(lo)}});}
+
+  cards.push({bg:['#8e2de2','#4a00e0'],ink:'#ffffff',kicker:S.outroK,emoji:'🎉',big:yrFmt(tot),unit:C,lines:S.outroL(money(avg))});
+  return cards;
+}
+
+function yrShow(){
+  const c=yrState.cards[yrState.i];
+  yrProg.innerHTML=yrState.cards.map((_,j)=>`<i class="${j<=yrState.i?'on':''}"></i>`).join('');
+  yrDraw(yrCv,c);
+}
+function yrGo(d){const j=yrState.i+d;if(j<0||j>=yrState.cards.length)return;yrState.i=j;yrShow()}
+// In RTL the next card is on the left, like turning a page.
+function yrTap(side){const rtl=STR[yrL()].dir==='rtl';yrGo((side==='l')===rtl?1:-1)}
+
+function yrRR(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function yrWrap(x,t,maxW){const w=String(t).split(' '),out=[];let line='';
+  w.forEach(s=>{const tryL=line?line+' '+s:s;if(x.measureText(tryL).width>maxW&&line){out.push(line);line=s}else line=tryL});if(line)out.push(line);return out}
+function yrDraw(cv,c){
+  const x=cv.getContext('2d'),S=yrS(),dir=STR[yrL()].dir;
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,CW,CH);
+  const g=x.createLinearGradient(0,0,CW,CH);g.addColorStop(0,c.bg[0]);g.addColorStop(1,c.bg[1]);x.fillStyle=g;x.fillRect(0,0,CW,CH);
+  x.fillStyle='#fff';[[.88,.1,280,.18],[.06,.92,340,.15],[.15,.22,120,.1],[.95,.7,90,.12]].forEach(([a,b,r,o])=>{x.globalAlpha=o;x.beginPath();x.arc(CW*a,CH*b,r,0,7);x.fill()});
+  x.globalAlpha=1;x.direction=dir;x.textAlign='center';x.textBaseline='middle';
+  const ink=c.ink;
+  // kicker pill
+  x.font=`800 46px ${YFONT}`;const kw=Math.min(x.measureText(c.kicker).width+90,CW-120);
+  x.fillStyle=ink==='#ffffff'?'rgba(255,255,255,.2)':'rgba(255,255,255,.45)';yrRR(x,(CW-kw)/2,110,kw,92,46);x.fill();
+  x.fillStyle=ink;x.fillText(c.kicker,CW/2,158,CW-160);
+  // emoji
+  x.font=`170px ${YFONT}`;x.fillText(c.emoji,CW/2,360);
+  // big number
+  let fs=230;x.font=`900 ${fs}px ${YFONT}`;while(x.measureText(c.big).width>CW-140&&fs>90){fs-=10;x.font=`900 ${fs}px ${YFONT}`}
+  x.fillText(c.big,CW/2,585);
+  let y=720;
+  if(c.unit){x.font=`800 54px ${YFONT}`;x.globalAlpha=.75;x.fillText(c.unit,CW/2,y);x.globalAlpha=1;y+=90}else y+=20;
+  x.font=`700 52px ${YFONT}`;
+  (c.lines||[]).filter(Boolean).forEach(l=>yrWrap(x,l,CW-170).forEach(s=>{x.fillText(s,CW/2,y);y+=70}));
+  // mini chart
+  if(c.bars){const v=c.bars.vals,mx=Math.max(...v,1),X0=150,W=CW-300,top=Math.max(y+20,1000),Hh=1190-top,bw=W/v.length;
+    v.forEach((val,i)=>{const h=Math.max(8,val/mx*Hh),idx=dir==='rtl'?v.length-1-i:i;
+      x.fillStyle=ink;x.globalAlpha=(c.bars.hi<0||i===c.bars.hi)?.9:.28;yrRR(x,X0+idx*bw+bw*.15,top+Hh-h,bw*.7,h,Math.min(10,bw*.3));x.fill()});
+    x.globalAlpha=1}
+  if(c.share){const X0=140,W=CW-280,Y0=Math.max(y+20,990);let off=0;
+    yrRR(x,X0,Y0,W,64,32);x.save();x.clip();
+    c.share.forEach(s=>{const w=s.v*W;x.fillStyle=HEX[s.k];x.fillRect(dir==='rtl'?X0+W-off-w:X0+off,Y0,w,64);off+=w});x.restore();
+    x.font=`700 40px ${YFONT}`;x.fillStyle=ink;
+    const top3=c.share.slice(0,3),cw=W/top3.length;
+    top3.forEach((s,i)=>{const idx=dir==='rtl'?top3.length-1-i:i;x.fillText(`${ICON[s.k]} ${yrPct(s.v*100)}%`,X0+cw*idx+cw/2,Y0+125)})}
+  // footer
+  x.font=`700 38px ${YFONT}`;x.fillStyle=ink;x.globalAlpha=.7;
+  x.fillText(`💡 ${STR[yrL()].appname}  |  ${yrYearTxt(yrState.year)}${yrState.demo?"  |  "+S.demoTag:""}`,CW/2,CH-75);x.globalAlpha=1;
+}
+
+function yrBlob(){return new Promise(r=>yrCv.toBlob(r,'image/png'))}
+function yrFile(){return`masareef-${yrState.year}-${yrState.i+1}.png`}
+async function yrSave(){const b=await yrBlob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=yrFile();
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function yrShare(){
+  const b=await yrBlob(),f=new File([b],yrFile(),{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:yrS().shareText(yrState.year)})}catch(e){}}
+  else yrSave();   // desktop browsers without file sharing: save the image instead
+}
+(function(){ // swipe + keyboard
+  let sx=null;const st=document.getElementById('yrStage');
+  st.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  st.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;
+    if(Math.abs(dx)<50)return;const rtl=STR[yrL()].dir==='rtl';yrGo((dx>0)===rtl?1:-1)});
+  document.addEventListener('keydown',e=>{if(!document.getElementById('yr').classList.contains('show'))return;
+    const rtl=STR[yrL()].dir==='rtl';
+    if(e.key==='Escape')closeYear();else if(e.key==='ArrowLeft')yrGo(rtl?1:-1);else if(e.key==='ArrowRight')yrGo(rtl?-1:1)});
+})();
+
+// ===== New features: savings goals, monthly reminder, offline install, backup =====
+// Strings for the new features, one row per language (same 12 as STR)
+const X={
+ ar:{set:"الإعدادات",goalSec:"🎯 هدف التوفير لكل بند",goalHint:"حط سقف شهري لكل بند — التطبيق بيحسب قديش وفّرت تحته",remSec:"⏰ التذكير الشهري",remDay:"ذكّرني كل شهر يوم",remCal:"📅 أضف التذكير لتقويم موبايلك",remNotif:"🔔 فعّل الإشعارات",remNotifOn:"🔔 الإشعارات مفعّلة ✓",notifNote:"الإشعارات بتشتغل على أندرويد (Chrome) بعد تثبيت التطبيق. على آيفون استخدم زر التقويم — أضمن.",notifNo:"جهازك ما بيدعم إشعارات التطبيق — استخدم زر التقويم.",remBanner:m=>`صار وقت فواتير ${m} — لسه ما دخّلتها`,remBtn:"دخّلها هلأ",notifBody:"صار وقت تدخّل فواتير هالشهر 🧾",dataSec:"💾 نسخة احتياطية",exp:"⬇️ صدّر بياناتي",imp:"⬆️ استرجع من ملف",impOk:"تم الاسترجاع ✓",impBad:"الملف مش صالح",install:"📲 ثبّت التطبيق على الموبايل",ios:"على آيفون: افتح الصفحة بـ Safari، اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية».",done:"تم",savedMonth:"وفّرت هالشهر",savedAll:"مجموع التوفير",over:"تجاوزت الهدف بـ",left:"تحت الهدف بـ",goalOf:"الهدف"},
+ en:{set:"Settings",goalSec:"🎯 Savings goal per item",goalHint:"Set a monthly cap for each item — the app tracks how much you save under it",remSec:"⏰ Monthly reminder",remDay:"Remind me every month on day",remCal:"📅 Add reminder to my phone calendar",remNotif:"🔔 Turn on notifications",remNotifOn:"🔔 Notifications on ✓",notifNote:"Notifications work on Android (Chrome) after installing the app. On iPhone, use the calendar button — more reliable.",notifNo:"Your device doesn't support app notifications — use the calendar button.",remBanner:m=>`Time to enter your ${m} bills — not added yet`,remBtn:"Add now",notifBody:"Time to enter this month's bills 🧾",dataSec:"💾 Backup",exp:"⬇️ Export my data",imp:"⬆️ Restore from file",impOk:"Restored ✓",impBad:"Invalid file",install:"📲 Install the app on your phone",ios:"On iPhone: open this page in Safari, tap Share ⬆️ then “Add to Home Screen”.",done:"Done",savedMonth:"Saved this month",savedAll:"Total saved",over:"Over goal by",left:"Under goal by",goalOf:"Goal"},
+ es:{set:"Ajustes",goalSec:"🎯 Meta de ahorro por partida",goalHint:"Pon un tope mensual a cada partida — la app calcula cuánto ahorras",remSec:"⏰ Recordatorio mensual",remDay:"Recuérdame cada mes el día",remCal:"📅 Añadir recordatorio al calendario",remNotif:"🔔 Activar notificaciones",remNotifOn:"🔔 Notificaciones activadas ✓",notifNote:"Las notificaciones funcionan en Android (Chrome) tras instalar la app. En iPhone usa el calendario.",notifNo:"Tu dispositivo no admite notificaciones — usa el calendario.",remBanner:m=>`Es hora de anotar las facturas de ${m}`,remBtn:"Añadir",notifBody:"Es hora de anotar las facturas de este mes 🧾",dataSec:"💾 Copia de seguridad",exp:"⬇️ Exportar datos",imp:"⬆️ Restaurar archivo",impOk:"Restaurado ✓",impBad:"Archivo no válido",install:"📲 Instalar la app",ios:"En iPhone: abre en Safari, pulsa Compartir ⬆️ y «Añadir a pantalla de inicio».",done:"Listo",savedMonth:"Ahorrado este mes",savedAll:"Ahorro total",over:"Sobre la meta",left:"Bajo la meta",goalOf:"Meta"},
+ fr:{set:"Réglages",goalSec:"🎯 Objectif d'économie par poste",goalHint:"Fixez un plafond mensuel par poste — l'app calcule vos économies",remSec:"⏰ Rappel mensuel",remDay:"Me rappeler chaque mois le",remCal:"📅 Ajouter le rappel au calendrier",remNotif:"🔔 Activer les notifications",remNotifOn:"🔔 Notifications activées ✓",notifNote:"Les notifications marchent sur Android (Chrome) après installation. Sur iPhone, utilisez le calendrier.",notifNo:"Votre appareil ne gère pas les notifications — utilisez le calendrier.",remBanner:m=>`C'est l'heure des factures de ${m}`,remBtn:"Saisir",notifBody:"C'est l'heure de saisir les factures du mois 🧾",dataSec:"💾 Sauvegarde",exp:"⬇️ Exporter",imp:"⬆️ Restaurer",impOk:"Restauré ✓",impBad:"Fichier invalide",install:"📲 Installer l'app",ios:"Sur iPhone : ouvrez dans Safari, touchez Partager ⬆️ puis « Sur l'écran d'accueil ».",done:"OK",savedMonth:"Économisé ce mois",savedAll:"Total économisé",over:"Au-dessus de",left:"En dessous de",goalOf:"Objectif"},
+ pt:{set:"Ajustes",goalSec:"🎯 Meta de economia por item",goalHint:"Defina um teto mensal por item — o app calcula quanto você economiza",remSec:"⏰ Lembrete mensal",remDay:"Lembrar todo mês no dia",remCal:"📅 Adicionar lembrete ao calendário",remNotif:"🔔 Ativar notificações",remNotifOn:"🔔 Notificações ativas ✓",notifNote:"Notificações funcionam no Android (Chrome) após instalar. No iPhone, use o calendário.",notifNo:"Seu aparelho não suporta notificações — use o calendário.",remBanner:m=>`Hora de lançar as contas de ${m}`,remBtn:"Lançar",notifBody:"Hora de lançar as contas do mês 🧾",dataSec:"💾 Backup",exp:"⬇️ Exportar dados",imp:"⬆️ Restaurar arquivo",impOk:"Restaurado ✓",impBad:"Arquivo inválido",install:"📲 Instalar o app",ios:"No iPhone: abra no Safari, toque em Compartilhar ⬆️ e “Adicionar à Tela de Início”.",done:"Pronto",savedMonth:"Economizado no mês",savedAll:"Total economizado",over:"Acima da meta",left:"Abaixo da meta",goalOf:"Meta"},
+ de:{set:"Einstellungen",goalSec:"🎯 Sparziel pro Posten",goalHint:"Lege ein Monatslimit pro Posten fest — die App zeigt, wie viel du sparst",remSec:"⏰ Monatliche Erinnerung",remDay:"Jeden Monat erinnern am Tag",remCal:"📅 Erinnerung zum Kalender hinzufügen",remNotif:"🔔 Benachrichtigungen an",remNotifOn:"🔔 Benachrichtigungen an ✓",notifNote:"Benachrichtigungen funktionieren auf Android (Chrome) nach der Installation. Auf dem iPhone den Kalender nutzen.",notifNo:"Dein Gerät unterstützt keine Benachrichtigungen — nutze den Kalender.",remBanner:m=>`Zeit für die Rechnungen von ${m}`,remBtn:"Eintragen",notifBody:"Zeit, die Rechnungen dieses Monats einzutragen 🧾",dataSec:"💾 Sicherung",exp:"⬇️ Daten exportieren",imp:"⬆️ Aus Datei laden",impOk:"Wiederhergestellt ✓",impBad:"Ungültige Datei",install:"📲 App installieren",ios:"Auf dem iPhone: in Safari öffnen, Teilen ⬆️ und „Zum Home-Bildschirm“.",done:"Fertig",savedMonth:"Diesen Monat gespart",savedAll:"Gesamt gespart",over:"Über Ziel um",left:"Unter Ziel um",goalOf:"Ziel"},
+ tr:{set:"Ayarlar",goalSec:"🎯 Kalem başına tasarruf hedefi",goalHint:"Her kalem için aylık üst sınır koy — uygulama tasarrufunu hesaplar",remSec:"⏰ Aylık hatırlatma",remDay:"Her ay şu gün hatırlat",remCal:"📅 Hatırlatmayı takvime ekle",remNotif:"🔔 Bildirimleri aç",remNotifOn:"🔔 Bildirimler açık ✓",notifNote:"Bildirimler uygulama kurulunca Android'de (Chrome) çalışır. iPhone'da takvimi kullan.",notifNo:"Cihazın bildirimleri desteklemiyor — takvimi kullan.",remBanner:m=>`${m} faturalarını girme zamanı`,remBtn:"Şimdi gir",notifBody:"Bu ayın faturalarını girme zamanı 🧾",dataSec:"💾 Yedek",exp:"⬇️ Verileri dışa aktar",imp:"⬆️ Dosyadan geri yükle",impOk:"Geri yüklendi ✓",impBad:"Geçersiz dosya",install:"📲 Uygulamayı yükle",ios:"iPhone'da: Safari'de aç, Paylaş ⬆️ ve “Ana Ekrana Ekle”.",done:"Tamam",savedMonth:"Bu ay tasarruf",savedAll:"Toplam tasarruf",over:"Hedefi aştı",left:"Hedefin altında",goalOf:"Hedef"},
+ ru:{set:"Настройки",goalSec:"🎯 Цель экономии по статьям",goalHint:"Задайте месячный лимит по статье — приложение посчитает экономию",remSec:"⏰ Ежемесячное напоминание",remDay:"Напоминать каждый месяц в день",remCal:"📅 Добавить напоминание в календарь",remNotif:"🔔 Включить уведомления",remNotifOn:"🔔 Уведомления включены ✓",notifNote:"Уведомления работают на Android (Chrome) после установки. На iPhone используйте календарь.",notifNo:"Устройство не поддерживает уведомления — используйте календарь.",remBanner:m=>`Пора внести счета за ${m}`,remBtn:"Внести",notifBody:"Пора внести счета за этот месяц 🧾",dataSec:"💾 Резервная копия",exp:"⬇️ Экспорт данных",imp:"⬆️ Восстановить",impOk:"Восстановлено ✓",impBad:"Неверный файл",install:"📲 Установить приложение",ios:"На iPhone: откройте в Safari, «Поделиться» ⬆️ → «На экран Домой».",done:"Готово",savedMonth:"Сэкономлено за месяц",savedAll:"Всего сэкономлено",over:"Выше цели на",left:"Ниже цели на",goalOf:"Цель"},
+ id:{set:"Pengaturan",goalSec:"🎯 Target hemat per item",goalHint:"Tetapkan batas bulanan per item — aplikasi menghitung penghematan Anda",remSec:"⏰ Pengingat bulanan",remDay:"Ingatkan setiap bulan tanggal",remCal:"📅 Tambah pengingat ke kalender",remNotif:"🔔 Aktifkan notifikasi",remNotifOn:"🔔 Notifikasi aktif ✓",notifNote:"Notifikasi berfungsi di Android (Chrome) setelah aplikasi dipasang. Di iPhone gunakan kalender.",notifNo:"Perangkat Anda tidak mendukung notifikasi — gunakan kalender.",remBanner:m=>`Waktunya mencatat tagihan ${m}`,remBtn:"Catat",notifBody:"Waktunya mencatat tagihan bulan ini 🧾",dataSec:"💾 Cadangan",exp:"⬇️ Ekspor data",imp:"⬆️ Pulihkan file",impOk:"Dipulihkan ✓",impBad:"File tidak valid",install:"📲 Pasang aplikasi",ios:"Di iPhone: buka di Safari, ketuk Bagikan ⬆️ lalu “Tambah ke Layar Utama”.",done:"Selesai",savedMonth:"Hemat bulan ini",savedAll:"Total hemat",over:"Melebihi target",left:"Di bawah target",goalOf:"Target"},
+ hi:{set:"सेटिंग्स",goalSec:"🎯 हर मद का बचत लक्ष्य",goalHint:"हर मद के लिए मासिक सीमा तय करें — ऐप बचत गिनेगा",remSec:"⏰ मासिक रिमाइंडर",remDay:"हर महीने इस तारीख को याद दिलाएँ",remCal:"📅 रिमाइंडर कैलेंडर में जोड़ें",remNotif:"🔔 सूचनाएँ चालू करें",remNotifOn:"🔔 सूचनाएँ चालू ✓",notifNote:"ऐप इंस्टॉल करने के बाद Android (Chrome) पर सूचनाएँ चलती हैं। iPhone पर कैलेंडर इस्तेमाल करें।",notifNo:"आपका डिवाइस सूचनाएँ सपोर्ट नहीं करता — कैलेंडर इस्तेमाल करें।",remBanner:m=>`${m} के बिल भरने का समय`,remBtn:"अभी भरें",notifBody:"इस महीने के बिल भरने का समय 🧾",dataSec:"💾 बैकअप",exp:"⬇️ डेटा निर्यात",imp:"⬆️ फ़ाइल से वापस लाएँ",impOk:"वापस आ गया ✓",impBad:"अमान्य फ़ाइल",install:"📲 ऐप इंस्टॉल करें",ios:"iPhone पर: Safari में खोलें, शेयर ⬆️ दबाएँ फिर “होम स्क्रीन में जोड़ें”।",done:"ठीक",savedMonth:"इस महीने बचत",savedAll:"कुल बचत",over:"लक्ष्य से ऊपर",left:"लक्ष्य से नीचे",goalOf:"लक्ष्य"},
+ ur:{set:"ترتیبات",goalSec:"🎯 ہر مد کا بچت ہدف",goalHint:"ہر مد کی ماہانہ حد مقرر کریں — ایپ بچت کا حساب لگائے گی",remSec:"⏰ ماہانہ یاد دہانی",remDay:"ہر مہینے اس تاریخ کو یاد دلائیں",remCal:"📅 یاد دہانی کیلنڈر میں شامل کریں",remNotif:"🔔 اطلاعات آن کریں",remNotifOn:"🔔 اطلاعات آن ✓",notifNote:"ایپ انسٹال کرنے کے بعد Android (Chrome) پر اطلاعات چلتی ہیں۔ iPhone پر کیلنڈر استعمال کریں۔",notifNo:"آپ کا آلہ اطلاعات سپورٹ نہیں کرتا — کیلنڈر استعمال کریں۔",remBanner:m=>`${m} کے بل درج کرنے کا وقت`,remBtn:"ابھی درج کریں",notifBody:"اس مہینے کے بل درج کرنے کا وقت 🧾",dataSec:"💾 بیک اپ",exp:"⬇️ ڈیٹا برآمد",imp:"⬆️ فائل سے بحال",impOk:"بحال ہو گیا ✓",impBad:"غلط فائل",install:"📲 ایپ انسٹال کریں",ios:"iPhone پر: Safari میں کھولیں، شیئر ⬆️ پھر “ہوم اسکرین میں شامل کریں”۔",done:"ٹھیک",savedMonth:"اس مہینے کی بچت",savedAll:"کل بچت",over:"ہدف سے زیادہ",left:"ہدف سے کم",goalOf:"ہدف"},
+ zh:{set:"设置",goalSec:"🎯 各项节省目标",goalHint:"为每一项设置每月上限 — 应用会计算你节省了多少",remSec:"⏰ 每月提醒",remDay:"每月提醒日期",remCal:"📅 添加提醒到手机日历",remNotif:"🔔 开启通知",remNotifOn:"🔔 通知已开启 ✓",notifNote:"安装应用后，通知可在 Android（Chrome）上使用。iPhone 请使用日历提醒。",notifNo:"你的设备不支持应用通知 — 请使用日历。",remBanner:m=>`该记录 ${m} 的账单了`,remBtn:"现在记录",notifBody:"该记录本月账单了 🧾",dataSec:"💾 备份",exp:"⬇️ 导出数据",imp:"⬆️ 从文件恢复",impOk:"已恢复 ✓",impBad:"文件无效",install:"📲 安装应用",ios:"iPhone：用 Safari 打开，点分享 ⬆️ 然后“添加到主屏幕”。",done:"完成",savedMonth:"本月节省",savedAll:"累计节省",over:"超出目标",left:"低于目标",goalOf:"目标"}
+};
+function T(){return X[lang]||X.en}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function localYM(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+
+// Settings: savings goals (monthly cap per item), reminder day, notifications on/off
+const DEF_SET={goals:{},remDay:5,notif:false};
+function loadSet(){try{return Object.assign({},DEF_SET,JSON.parse(localStorage.getItem('masareef_set')||'{}'))}catch(e){return Object.assign({},DEF_SET)}}
+function saveSet(){try{localStorage.setItem('masareef_set',JSON.stringify(SET))}catch(e){};syncSWState()}
+let SET=loadSet();
+const GKEYS=['elec','water','fuel','net','food','custom'];
+function valOf(m,k){return k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)}
+// Savings for one month = sum over items with a goal and a recorded amount of (goal − amount)
+function monthSaved(m){let s=0;GKEYS.forEach(k=>{const g=+SET.goals[k]||0,v=valOf(m,k);if(g>0&&v>0)s+=g-v});return s}
+function hasGoals(){return GKEYS.some(k=>(+SET.goals[k]||0)>0)}
+
+function renderExtras(){
+  const S=T(),last=data[data.length-1];
+  // savings line in the hero card
+  heroSaved.innerHTML='';
+  if(last&&hasGoals()){
+    const ms=monthSaved(last),all=data.reduce((a,m)=>a+monthSaved(m),0);
+    heroSaved.innerHTML=`<span>${S.savedMonth}: <b class="${ms<0?'neg':''}">${ms<0?'−':''}${fmt(Math.abs(ms))}</b></span><span>${S.savedAll}: <b class="${all<0?'neg':''}">${all<0?'−':''}${fmt(Math.abs(all))}</b> ${esc(last.cur)}</span>`;
+  }
+  // goal bar under each item card (cards are rendered in GKEYS order by render())
+  if(last)document.querySelectorAll('#catGrid .cat').forEach(card=>{
+    const k=card.dataset.k,g=+SET.goals[k]||0;if(!g)return;
+    const v=valOf(last,k),pct=Math.min(v/g,1)*100,over=v>g;
+    card.insertAdjacentHTML('beforeend',`<div class="gbar"><i class="${over?'over':''}" style="width:${pct}%"></i></div><div class="sub">${v?(over?S.over+' '+fmt(v-g):S.left+' '+fmt(g-v)):S.goalOf+' '+fmt(g)}</div>`);
+  });
+  // reminder banner: from the reminder day on, if this month isn't entered yet
+  const now=new Date(),ym=localYM(now),due=now.getDate()>=SET.remDay&&!data.some(d=>d.month===ym);
+  remindBox.innerHTML=due?`<div class="remind"><span>🧾 ${S.remBanner(monthName(ym))}</span><button onclick="openSheet()">${S.remBtn}</button></div>`:'';
+  try{if(navigator.setAppBadge){due?navigator.setAppBadge(1):navigator.clearAppBadge()}}catch(e){}
+}
+
+function openSet(){
+  const S=T();
+  t_set.textContent=S.set;t_goalSec.textContent=S.goalSec;t_goalHint.textContent=S.goalHint;t_remSec.textContent=S.remSec;
+  t_remDay.textContent=S.remDay;t_remCal.textContent=S.remCal;t_dataSec.textContent=S.dataSec;t_exp.textContent=S.exp;t_imp.textContent=S.imp;t_done.textContent=S.done;
+  t_install.textContent=S.install;t_ios.textContent=S.ios;
+  const supported='Notification' in window&&'serviceWorker' in navigator;
+  t_remNotif.textContent=SET.notif&&supported&&Notification.permission==='granted'?S.remNotifOn:S.remNotif;
+  t_remNotif.style.display=supported?'':'none';t_notifNote.textContent=supported?S.notifNote:S.notifNo;
+  inRemDay.innerHTML='';for(let d=1;d<=28;d++){const o=document.createElement('option');o.value=d;o.textContent=d;inRemDay.appendChild(o)}
+  inRemDay.value=SET.remDay;
+  const last=data[data.length-1],cur=last?last.cur:'';
+  goalList.innerHTML=GKEYS.map(k=>{const nm=k==='custom'?((last&&last.custom&&last.custom.name)||STR[lang].customlbl):catName(k);
+    return `<div class="goalrow"><span class="nm"><span class="dot" style="background:${COLOR[k]}22;color:${COLOR[k]}">${ICON[k]}</span>${esc(nm)}</span><input type="number" inputmode="decimal" min="0" data-k="${k}" placeholder="— ${esc(cur)}" value="${SET.goals[k]||''}"></div>`}).join('');
+  updateInstallUI();
+  ovSet.classList.add('show');
+}
+function closeSet(){ovSet.classList.remove('show')}
+function saveGoals(){goalList.querySelectorAll('input').forEach(i=>{const v=parseFloat(i.value);if(v>0)SET.goals[i.dataset.k]=v;else delete SET.goals[i.dataset.k]});saveSet();render()}
+function setRemDay(v){SET.remDay=+v||5;saveSet();render()}
+
+// Calendar reminder: an .ics file with a monthly repeating event — works offline on iPhone and Android
+function downloadICS(){
+  const S=T(),now=new Date();let d=new Date(now.getFullYear(),now.getMonth(),SET.remDay,19,0);
+  if(d<now)d=new Date(now.getFullYear(),now.getMonth()+1,SET.remDay,19,0);
+  const p=n=>String(n).padStart(2,'0'),dt=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T190000`;
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Masareef//Monthly bills//AR','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:masareef-monthly-reminder@masareef.app','DTSTAMP:'+stamp,'DTSTART:'+dt,'DURATION:PT15M','RRULE:FREQ=MONTHLY',
+    'SUMMARY:'+STR[lang].appname+' 🧾','DESCRIPTION:'+S.notifBody,
+    'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+S.notifBody,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  dl(new Blob([ics],{type:'text/calendar'}),'masareef-reminder.ics');
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+// Phone notifications (Android/Chrome, installed app): periodic background sync checks once in a while
+async function enableNotif(){
+  if(!('Notification' in window)||!('serviceWorker' in navigator))return;
+  const perm=await Notification.requestPermission();if(perm!=='granted')return;
+  SET.notif=true;saveSet();
+  try{const reg=await navigator.serviceWorker.ready;
+    if('periodicSync' in reg)await reg.periodicSync.register('masareef-reminder',{minInterval:12*60*60*1000});}catch(e){}
+  t_remNotif.textContent=T().remNotifOn;
+}
+// Share what the worker needs to decide on a reminder (it can't read localStorage)
+async function syncSWState(){
+  if(!('caches' in window))return;
+  try{const c=await caches.open('masareef-state');const old=await c.match('state');const o=old?await old.json():{};
+    await c.put('state',new Response(JSON.stringify({notif:SET.notif,day:SET.remDay,months:data.map(d=>d.month),
+      title:STR[lang].appname,body:T().notifBody,lang,dir:STR[lang].dir,lastNotified:o.lastNotified||null})));}catch(e){}
+}
+
+// Backup: data lives only on this phone, so let people save/restore a file
+function exportData(){dl(new Blob([JSON.stringify({app:'masareef',v:1,data,settings:SET},null,1)],{type:'application/json'}),'masareef-backup-'+localYM()+'.json')}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.data))throw 0;
+      data=o.data.filter(m=>m&&/^\d{4}-\d{2}$/.test(m.month));save(data);if(o.settings){SET=Object.assign({},DEF_SET,o.settings);saveSet()}
+      render();alert(T().impOk)}catch(e){alert(T().impBad)}inp.value=''};
+  r.readAsText(f);
+}
+
+// Install: Android/desktop Chrome gives an install prompt; iPhone needs Safari's "Add to Home Screen"
+let installEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;updateInstallUI()});
+window.addEventListener('appinstalled',()=>{installEvt=null;updateInstallUI()});
+function updateInstallUI(){t_install.style.display=installEvt&&!isStandalone()?'':'none';t_ios.style.display=isIOS&&!isStandalone()?'':'none'}
+async function doInstall(){if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;updateInstallUI()}
+
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+let startLang='ar';try{const s=localStorage.getItem('masareef_lang');if(s&&STR[s])startLang=s}catch(e){}
+setLang(startLang);
+syncSWState();
+if(new URLSearchParams(location.search).has('add'))openSheet();
+</script>
+</body>
+</html>
