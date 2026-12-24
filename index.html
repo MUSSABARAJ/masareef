@@ -6,6 +6,14 @@
 <title>مصاريفي · Masareef</title>
 <meta name="theme-color" content="#0f1720">
 <meta name="description" content="تتبّع فواتير البيت الشهرية — بدون نت، وبياناتك على جهازك فقط">
+<meta property="og:type" content="website">
+<meta property="og:title" content="وين راحت مصاريك بـ ٢٠٢٦؟">
+<meta property="og:description" content="سجّل فواتير البيت وشوف ملخص سنتك ببطاقات حلوة. مجاني، بدون تسجيل، وبياناتك على جهازك بس.">
+<meta property="og:url" content="https://mussabaraj.github.io/masareef/">
+<meta property="og:image" content="https://mussabaraj.github.io/masareef/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -66,6 +74,12 @@
        display:flex;gap:10px;z-index:30}
   .btn{flex:1;border:none;border-radius:14px;padding:15px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
   .btn-add{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a}
+  .btn-don[hidden],.sbtn[hidden]{display:none}
+  .hist{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px;margin-bottom:16px}
+  .hist button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;background:none;border:none;border-top:1px solid var(--line);
+        color:var(--txt);font:inherit;font-size:.9rem;cursor:pointer;text-align:start}
+  .hist button:first-child{border-top:none}
+  .hist span{flex:1}.hist b{font-weight:800}.hist i{font-style:normal;color:var(--acc);font-size:.82rem;font-weight:700}
   .btn-don{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:15px 18px}
 
   .ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:50}
@@ -160,12 +174,14 @@
 
   <button class="yr-open" id="yrBtn" onclick="openYear()">✨ ملخص سنتك</button>
 
+  <div id="histBox"></div>
+
   <div class="foot" id="t_foot">بياناتك محفوظة على جهازك فقط · أداة مجانية</div>
 </div>
 
 <div class="fab">
   <button class="btn btn-add" onclick="openSheet()" id="t_addbtn">+ أضف مصاريف الشهر</button>
-  <button class="btn btn-don" onclick="donate()" id="t_donbtn">❤️ دعم</button>
+  <button class="btn btn-don" hidden onclick="donate()" id="t_donbtn">❤️ دعم</button>
 </div>
 
 <div class="ov" id="ov">
@@ -175,7 +191,7 @@
     <div class="hint" id="t_sheethint">دخّل المبالغ اللي دفعتها</div>
     <div class="field">
       <div class="row2">
-        <div><label id="t_month">الشهر</label><input type="month" id="inMonth"></div>
+        <div><label id="t_month">الشهر</label><input type="month" id="inMonth" onchange="fillMonth(this.value)"></div>
         <div><label id="t_curlbl">العملة</label>
           <select id="inCur">
             <option>JOD</option><option>SAR</option><option>USD</option><option>EUR</option>
@@ -199,6 +215,7 @@
       </div>
     </div>
     <button class="save" onclick="saveMonth()" id="t_save">حفظ</button>
+    <button class="sbtn" id="delBtn" onclick="deleteMonth()" hidden></button>
   </div>
 </div>
 
@@ -316,13 +333,16 @@ function total(m){return (m.elec||0)+(m.water||0)+(m.fuel||0)+(m.net||0)+(m.food
 function render(){
   const S=STR[lang];
   data.sort((a,b)=>a.month<b.month?-1:1);
-  const last=data[data.length-1],prev=data[data.length-2];
+  const last=data[data.length-1];
+  // Only compare amounts in the same currency
+  let prev=data[data.length-2];if(prev&&prev.cur!==last.cur)prev=undefined;
+  const nextOf=ym=>{const[y,m]=ym.split('-').map(Number);return localYM(new Date(y,m,1))};
   if(last){
     heroMonth.textContent=monthName(last.month);heroTotal.textContent=fmt(total(last));heroCur.textContent=last.cur;
     if(prev){
       const d=total(last)-total(prev);const pct=total(prev)?Math.round(d/total(prev)*100):0;
       heroDelta.className='delta '+(d>0?'up':'down');
-      heroDelta.textContent=(d>0?'▲ +':'▼ ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'% '+S.vsLast+')';
+      heroDelta.textContent=(d>0?'▲ +':'▼ ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'%'+(nextOf(prev.month)===last.month?' '+S.vsLast:' / '+monthName(prev.month))+')';
     }else{heroDelta.className='delta';heroDelta.textContent=S.noPrev}
   }else{heroMonth.textContent='—';heroTotal.textContent='0';heroDelta.textContent=''}
 
@@ -345,24 +365,37 @@ function render(){
     if(worst)alertBox.innerHTML=`<div class="alert">⚠️ <span>${S.alert(catName(worst.k),worst.pct)}</span></div>`;
   }
 
-  renderExtras();
+  renderExtras();renderHistory();
   const area=document.getElementById('chartArea');
   if(data.length===0){area.innerHTML=`<div class="empty">${S.empty}</div>`;return}
   const show=data.slice(-6),max=Math.max(...show.map(total),1);
   let html='<div class="bars">';
-  show.forEach(m=>{const h=Math.round(total(m)/max*100);
-    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}%"></div><span class="barlbl">${monthName(m.month,true)}</span></div>`});
+  show.forEach(m=>{const h=Math.round(total(m)/max*62);
+    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}px"></div><span class="barlbl">${monthName(m.month,true)}</span></div>`});
   html+='</div>';area.innerHTML=html;
 }
 
-function openSheet(){
-  const ym=localYM();inMonth.value=ym;
+const HIST={"ar": {"title": "كل الأشهر", "edit": "عدّل", "del": "امسح هالشهر", "sure": "اضغط كمان مرة للمسح"}, "en": {"title": "All months", "edit": "Edit", "del": "Delete this month", "sure": "Tap again to delete"}, "es": {"title": "Todos los meses", "edit": "Editar", "del": "Eliminar este mes", "sure": "Toca otra vez para eliminar"}, "fr": {"title": "Tous les mois", "edit": "Modifier", "del": "Supprimer ce mois", "sure": "Touchez encore pour supprimer"}, "pt": {"title": "Todos os meses", "edit": "Editar", "del": "Excluir este mês", "sure": "Toque de novo para excluir"}, "de": {"title": "Alle Monate", "edit": "Bearbeiten", "del": "Diesen Monat löschen", "sure": "Zum Löschen erneut tippen"}, "tr": {"title": "Tüm aylar", "edit": "Düzenle", "del": "Bu ayı sil", "sure": "Silmek için tekrar dokun"}, "ru": {"title": "Все месяцы", "edit": "Изменить", "del": "Удалить этот месяц", "sure": "Нажмите ещё раз, чтобы удалить"}, "id": {"title": "Semua bulan", "edit": "Ubah", "del": "Hapus bulan ini", "sure": "Ketuk lagi untuk menghapus"}, "hi": {"title": "सभी महीने", "edit": "बदलें", "del": "यह महीना हटाएँ", "sure": "हटाने के लिए फिर से दबाएँ"}, "ur": {"title": "تمام مہینے", "edit": "ترمیم", "del": "یہ مہینہ حذف کریں", "sure": "حذف کرنے کے لیے دوبارہ دبائیں"}, "zh": {"title": "所有月份", "edit": "编辑", "del": "删除本月", "sure": "再点一次即可删除"}};
+function openSheet(ym){
+  ym=ym||localYM();inMonth.value=ym;fillMonth(ym);
+  ov.classList.add('show');
+}
+// Show what is already saved for the chosen month, so saving never blanks an older month
+function fillMonth(ym){
   const ex=data.find(d=>d.month===ym);
   if(ex){inElec.value=ex.elec||'';inWater.value=ex.water||'';inFuel.value=ex.fuel||'';inNet.value=ex.net||'';inFood.value=ex.food||'';
     inCur.value=ex.cur;inCustomName.value=ex.custom?ex.custom.name:'';inCustomVal.value=ex.custom?ex.custom.val:''}
   else{inElec.value='';inWater.value='';inFuel.value='';inNet.value='';inFood.value='';inCustomName.value='';inCustomVal.value='';
     if(data.length)inCur.value=data[data.length-1].cur}
-  ov.classList.add('show');
+  delBtn.hidden=!ex;delBtn.dataset.sure='';delBtn.textContent=HIST[lang].del;
+}
+function deleteMonth(){
+  if(!delBtn.dataset.sure){delBtn.dataset.sure='1';delBtn.textContent=HIST[lang].sure;return}
+  data=data.filter(d=>d.month!==inMonth.value);save(data);syncSWState();render();closeSheet();
+}
+function renderHistory(){
+  histBox.innerHTML=data.length?`<div class="sec-title">${HIST[lang].title}</div><div class="hist">${data.slice().reverse().map(m=>
+    `<button onclick="openSheet('${esc(m.month)}')"><span>${esc(monthName(m.month))}</span><b>${fmt(total(m))} ${esc(m.cur)}</b><i>${HIST[lang].edit}</i></button>`).join('')}</div>`:'';
 }
 function closeSheet(){ov.classList.remove('show')}
 function num(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v}
@@ -723,7 +756,7 @@ async function doInstall(){if(!installEvt)return;installEvt.prompt();await insta
 
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
-let startLang='ar';try{const s=localStorage.getItem('masareef_lang');if(s&&STR[s])startLang=s}catch(e){}
+let startLang=(navigator.language||'ar').slice(0,2).toLowerCase();if(!STR[startLang])startLang='en';try{const s=localStorage.getItem('masareef_lang');if(s&&STR[s])startLang=s}catch(e){}
 setLang(startLang);
 syncSWState();
 if(new URLSearchParams(location.search).has('add'))openSheet();
