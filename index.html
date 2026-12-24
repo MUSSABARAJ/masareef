@@ -138,8 +138,8 @@
   .yr-share .c1{background:#1a2430;color:#eef3f8;border:1px solid #2c3a4a}
   .yr-share .c2{background:#111;color:#fff;border:1px solid #333}
   .yr-share .c3{background:#25d366;color:#053b1c}
-  .yr-toast{position:fixed;inset-block-start:72px;inset-inline:16px;max-width:528px;margin:0 auto;background:#1a2430f2;border:1px solid var(--line);
-        color:var(--txt);border-radius:12px;padding:10px 14px;font-size:.86rem;font-weight:700;text-align:center;z-index:90;display:none}
+  .yr-toast{display:none;width:100%;max-width:560px;background:#1a2430f2;border:1px solid var(--line);
+        color:var(--txt);border-radius:12px;padding:10px 14px;font-size:.86rem;font-weight:700;text-align:center}
   .yr-toast.show{display:block}
   .copyr{text-align:center;color:var(--mut);font-size:.74rem;margin-top:6px;padding:0 10px 4px}
   .share-mo{width:100%;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:14px;
@@ -262,6 +262,7 @@
   <div class="yr-top">
     <div class="yr-prog" id="yrProg"></div>
     <div class="yr-bar"><select id="yrYear" onchange="yrPickYear(this.value)"></select><span class="yr-tag" id="yrTag" style="display:none"></span><button class="yr-x" onclick="closeYear()">×</button></div>
+    <div class="yr-toast" id="yrToast"></div>
   </div>
   <div class="yr-stage" id="yrStage">
     <canvas id="yrCv" width="1080" height="1350"></canvas>
@@ -275,7 +276,6 @@
     <a class="c3" id="yrWaBtn" href="#" target="_blank" rel="noopener"></a>
   </div>
 </div>
-<div class="yr-toast" id="yrToast"></div>
 <div id="printReport" dir="rtl" lang="ar"></div>
 
 <div class="ov" id="ovSet">
