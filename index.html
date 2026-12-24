@@ -6,6 +6,14 @@
 <title>مصاريفي · Masareef</title>
 <meta name="theme-color" content="#0f1720">
 <meta name="description" content="تتبّع فواتير البيت الشهرية — بدون نت، وبياناتك على جهازك فقط">
+<meta property="og:type" content="website">
+<meta property="og:title" content="وين راحت مصاريك بـ ٢٠٢٦؟">
+<meta property="og:description" content="سجّل فواتير البيت وشوف ملخص سنتك ببطاقات حلوة. مجاني، بدون تسجيل، وبياناتك على جهازك بس.">
+<meta property="og:url" content="https://mussabaraj.github.io/masareef/">
+<meta property="og:image" content="https://mussabaraj.github.io/masareef/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,7 +25,7 @@
   :root{
     --bg:#0f1720; --card:#1a2430; --card2:#222f3e; --line:#2c3a4a;
     --txt:#eef3f8; --mut:#9fb0c0; --acc:#28c0a8; --acc2:#3a8ee6;
-    --elec:#f5b301; --water:#3a8ee6; --fuel:#e8604c; --net:#28c0a8; --food:#6cc24a; --custom:#a56cf0;
+    --elec:#f5b301; --water:#3a8ee6; --gas:#f08a24; --fuel:#e8604c; --net:#28c0a8; --food:#6cc24a; --custom:#a56cf0;
     --warn:#e8604c;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -66,6 +74,12 @@
        display:flex;gap:10px;z-index:30}
   .btn{flex:1;border:none;border-radius:14px;padding:15px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
   .btn-add{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a}
+  .btn-don[hidden],.sbtn[hidden]{display:none}
+  .hist{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px;margin-bottom:16px}
+  .hist button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;background:none;border:none;border-top:1px solid var(--line);
+        color:var(--txt);font:inherit;font-size:.9rem;cursor:pointer;text-align:start}
+  .hist button:first-child{border-top:none}
+  .hist span{flex:1}.hist b{font-weight:800}.hist i{font-style:normal;color:var(--acc);font-size:.82rem;font-weight:700}
   .btn-don{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:15px 18px}
 
   .ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:50}
@@ -131,6 +145,48 @@
   .yr-act .s2{background:var(--card);color:var(--txt);border:1px solid var(--line)}
   .yr-empty{color:var(--mut);text-align:center;padding:30px 20px;max-width:420px;display:none;flex-direction:column;gap:16px;align-items:center;margin:auto}
   .yr-empty.show{display:flex}
+  .yr-share{display:none;gap:8px;width:100%;max-width:560px}
+  .yr-share.show{display:flex}
+  .yr-share button,.yr-share a{flex:1;border:none;border-radius:12px;padding:12px 8px;font-size:.88rem;font-weight:800;cursor:pointer;
+        font-family:inherit;text-align:center;text-decoration:none;line-height:1.2;display:flex;align-items:center;justify-content:center;min-height:44px}
+  .yr-share .c1{background:#1a2430;color:#eef3f8;border:1px solid #2c3a4a}
+  .yr-share .c2{background:#111;color:#fff;border:1px solid #333}
+  .yr-share .c3{background:#25d366;color:#053b1c}
+  .yr-toast{display:none;width:100%;max-width:560px;background:#1a2430f2;border:1px solid var(--line);
+        color:var(--txt);border-radius:12px;padding:10px 14px;font-size:.86rem;font-weight:700;text-align:center}
+  .yr-toast.show{display:block}
+  .copyr{text-align:center;color:var(--mut);font-size:.74rem;margin-top:6px;padding:0 10px 4px}
+  .share-mo{width:100%;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:14px;
+        padding:13px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;margin:-6px 0 16px}
+  html,body{max-width:100%;overflow-x:hidden}
+  .wrap,.hero,.grid,.chart,.yr-stage,.sheet{max-width:100%}
+  @media (max-width:420px){
+    .hero .big{font-size:1.9rem}
+    header{flex-wrap:wrap}
+  }
+  /* ===== Printable A4 annual bill summary ===== */
+  #printReport{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    html,body{background:#fff!important;color:#111!important;overflow:visible!important;padding:0!important;min-height:0}
+    body>*:not(#printReport){display:none!important}
+    #printReport{display:block!important;unicode-bidi:isolate;color:#111;background:#fff;
+      font-family:system-ui,'Segoe UI',Tahoma,sans-serif;font-size:11pt;line-height:1.45}
+    #printReport[dir=rtl]{direction:rtl}
+    #printReport[dir=ltr]{direction:ltr}
+    #printReport h1{font-size:18pt;margin:0 0 4px}
+    #printReport h2{font-size:13pt;margin:16px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
+    #printReport .pr-sub{color:#444;font-size:10pt;margin-bottom:12px}
+    #printReport table{width:100%;border-collapse:collapse;margin:8px 0 14px;page-break-inside:auto}
+    #printReport th,#printReport td{border:1px solid #bbb;padding:5px 6px;text-align:center;font-size:9.5pt}
+    #printReport th{background:#f0f3f6;font-weight:800}
+    #printReport td.nm,#printReport th.nm{text-align:right}
+    #printReport[dir=ltr] td.nm,#printReport[dir=ltr] th.nm{text-align:left}
+    #printReport tfoot td{font-weight:800;background:#f7f7f7}
+    #printReport .pr-year{page-break-inside:avoid;margin-bottom:18px}
+    #printReport .pr-copy{margin-top:18px;text-align:center;font-size:9.5pt;color:#333}
+    #printReport .pr-note{font-size:9pt;color:#555}
+  }
 </style>
 </head>
 <body>
@@ -159,13 +215,17 @@
   <div class="chart"><div id="chartArea"><div class="empty" id="t_empty">لسه ما في بيانات</div></div></div>
 
   <button class="yr-open" id="yrBtn" onclick="openYear()">✨ ملخص سنتك</button>
+  <button class="share-mo" id="t_sharemo" onclick="shareMonth()" style="display:none">شارك مصروف هالشهر</button>
+
+  <div id="histBox"></div>
 
   <div class="foot" id="t_foot">بياناتك محفوظة على جهازك فقط · أداة مجانية</div>
+  <div class="copyr" id="t_copy">© 2026 مصعب الأعرج — جميع الحقوق محفوظة</div>
 </div>
 
 <div class="fab">
   <button class="btn btn-add" onclick="openSheet()" id="t_addbtn">+ أضف مصاريف الشهر</button>
-  <button class="btn btn-don" onclick="donate()" id="t_donbtn">❤️ دعم</button>
+  <button class="btn btn-don" hidden onclick="donate()" id="t_donbtn">❤️ دعم</button>
 </div>
 
 <div class="ov" id="ov">
@@ -175,30 +235,32 @@
     <div class="hint" id="t_sheethint">دخّل المبالغ اللي دفعتها</div>
     <div class="field">
       <div class="row2">
-        <div><label id="t_month">الشهر</label><input type="month" id="inMonth"></div>
+        <div><label id="t_month">الشهر</label><input type="month" id="inMonth" onchange="fillMonth(this.value)"></div>
         <div><label id="t_curlbl">العملة</label>
-          <select id="inCur">
-            <option>JOD</option><option>SAR</option><option>USD</option><option>EUR</option>
-            <option>AED</option><option>EGP</option><option>GBP</option><option>KWD</option>
-            <option>QAR</option><option>TRY</option><option>INR</option><option>IDR</option>
+          <select id="inCur" onchange="fillBillHints()">
+            <option>JOD</option><option>SAR</option><option>AED</option><option>KWD</option>
+            <option>QAR</option><option>EGP</option><option>USD</option><option>EUR</option>
+            <option>GBP</option><option>TRY</option><option>INR</option><option>IDR</option>
             <option>BRL</option><option>RUB</option><option>PKR</option><option>CNY</option>
           </select>
         </div>
       </div>
     </div>
-    <div class="field"><label><span class="dot" style="background:#f5b30122;color:var(--elec)">⚡</span><span id="t_elec">كهرباء</span></label><input type="number" inputmode="decimal" id="inElec" placeholder="0"></div>
-    <div class="field"><label><span class="dot" style="background:#3a8ee622;color:var(--water)">💧</span><span id="t_water">ماء</span></label><input type="number" inputmode="decimal" id="inWater" placeholder="0"></div>
-    <div class="field"><label><span class="dot" style="background:#e8604c22;color:var(--fuel)">⛽</span><span id="t_fuel">وقود</span></label><input type="number" inputmode="decimal" id="inFuel" placeholder="0"></div>
-    <div class="field"><label><span class="dot" style="background:#28c0a822;color:var(--net)">🌐</span><span id="t_net">إنترنت</span></label><input type="number" inputmode="decimal" id="inNet" placeholder="0"></div>
-    <div class="field"><label><span class="dot" style="background:#6cc24a22;color:var(--food)">🛒</span><span id="t_food">طعام</span></label><input type="number" inputmode="decimal" id="inFood" placeholder="0"></div>
+    <div class="field"><label><span class="dot" style="background:#f5b30122;color:var(--elec)">⚡</span><span id="t_elec">كهرباء</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inElec" placeholder="35"></div>
+    <div class="field"><label><span class="dot" style="background:#3a8ee622;color:var(--water)">💧</span><span id="t_water">مياه</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inWater" placeholder="12"></div>
+    <div class="field"><label><span class="dot" style="background:#f08a2422;color:var(--gas)">🔥</span><span id="t_gas">غاز</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inGas" placeholder="7"></div>
+    <div class="field"><label><span class="dot" style="background:#28c0a822;color:var(--net)">🌐</span><span id="t_net">إنترنت</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inNet" placeholder="22"></div>
+    <div class="field"><label><span class="dot" style="background:#e8604c22;color:var(--fuel)">⛽</span><span id="t_fuel">وقود</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inFuel" placeholder="60"></div>
+    <div class="field"><label><span class="dot" style="background:#6cc24a22;color:var(--food)">🛒</span><span id="t_food">مقاضي البيت</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inFood" placeholder="220"></div>
     <div class="field">
       <label><span class="dot" style="background:#a56cf022;color:var(--custom)">➕</span><span id="t_customlbl">بند إضافي (اختياري)</span></label>
       <div class="row2">
-        <input type="text" id="inCustomName" placeholder="غاز / اشتراكات...">
-        <input type="number" inputmode="decimal" id="inCustomVal" placeholder="0">
+        <input type="text" id="inCustomName" placeholder="جوال / مدرسة / إيجار...">
+        <input type="number" inputmode="decimal" min="0" step="0.01" id="inCustomVal" placeholder="0">
       </div>
     </div>
     <button class="save" onclick="saveMonth()" id="t_save">حفظ</button>
+    <button class="sbtn" id="delBtn" onclick="deleteMonth()" hidden></button>
   </div>
 </div>
 
@@ -217,6 +279,7 @@
   <div class="yr-top">
     <div class="yr-prog" id="yrProg"></div>
     <div class="yr-bar"><select id="yrYear" onchange="yrPickYear(this.value)"></select><span class="yr-tag" id="yrTag" style="display:none"></span><button class="yr-x" onclick="closeYear()">×</button></div>
+    <div class="yr-toast" id="yrToast"></div>
   </div>
   <div class="yr-stage" id="yrStage">
     <canvas id="yrCv" width="1080" height="1350"></canvas>
@@ -224,7 +287,13 @@
   </div>
   <div class="yr-empty" id="yrEmpty"><div id="yrNone"></div><button class="save" id="yrDemoBtn" onclick="yrDemo()"></button></div>
   <div class="yr-act" id="yrAct"><button class="s1" id="yrShareBtn" onclick="yrShare()"></button><button class="s2" id="yrSaveBtn" onclick="yrSave()"></button></div>
+  <div class="yr-share" id="yrShareRow">
+    <button type="button" class="c1" id="yrCopyBtn" onclick="yrCopySummary()"></button>
+    <a class="c2" id="yrXBtn" href="#" target="_blank" rel="noopener"></a>
+    <a class="c3" id="yrWaBtn" href="#" target="_blank" rel="noopener"></a>
+  </div>
 </div>
+<div id="printReport" dir="rtl" lang="ar"></div>
 
 <div class="ov" id="ovSet">
   <div class="sheet">
@@ -250,6 +319,8 @@
     <div class="sgroup">
       <h4 id="t_dataSec"></h4>
       <div class="row2"><button class="sbtn" id="t_exp" onclick="exportData()"></button><button class="sbtn" id="t_imp" onclick="inImport.click()"></button></div>
+      <button class="sbtn" id="t_csv" onclick="exportCSV()">📊 صدّر Excel</button>
+      <button class="sbtn" id="t_pdf" onclick="printAnnual()">🖨️ اطبع ملخص السنة</button>
       <input type="file" id="inImport" accept="application/json,.json" style="display:none" onchange="importData(this)">
     </div>
     <button class="save" id="t_done" onclick="saveGoals();closeSet()"></button>
@@ -259,7 +330,7 @@
 <script>
 // Each language is just a row in this table — adding a new one = translate ~18 strings.
 const STR={
- ar:{name:"العربية",dir:"rtl",loc:"ar-EG",appname:"مصاريفي",total:"إجمالي هذا الشهر",trend:"الصرف شهر بشهر",empty:"لسه ما في بيانات — أضف أول شهر",foot:"بياناتك محفوظة على جهازك فقط · أداة مجانية",addbtn:"+ أضف مصاريف الشهر",sheet:"مصاريف الشهر",sheethint:"دخّل المبالغ اللي دفعتها — اللي ما دفعت فيه خلّيه فاضي",month:"الشهر",curlbl:"العملة",elec:"كهرباء",water:"ماء",fuel:"وقود",net:"إنترنت",customlbl:"بند إضافي (اختياري)",save:"حفظ",customph:"غاز / اشتراكات...",vsLast:"عن الشهر الماضي",noPrev:"أول شهر مسجّل",alert:(c,p)=>`انتبه: ${c} ارتفع ${p}% عن الشهر الماضي — يمكن في هدر أو تسريب`},
+ ar:{name:"العربية",dir:"rtl",loc:"ar-EG",appname:"مصاريفي",total:"إجمالي هذا الشهر",trend:"الصرف شهر بشهر",empty:"لسه ما في بيانات — أضف أول شهر",foot:"بياناتك محفوظة على جهازك فقط · أداة مجانية",addbtn:"+ أضف مصاريف الشهر",sheet:"مصاريف الشهر",sheethint:"دخّل فواتير البيت اللي دفعتها — اللي ما دفعت فيه خلّيه فاضي",month:"الشهر",curlbl:"العملة",elec:"كهرباء",water:"مياه",fuel:"وقود",net:"إنترنت",customlbl:"بند إضافي (اختياري)",save:"حفظ",customph:"جوال / مدرسة / إيجار...",vsLast:"عن الشهر الماضي",noPrev:"أول شهر مسجّل",alert:(c,p)=>`انتبه: ${c} ارتفع ${p}% عن الشهر الماضي — يمكن في هدر أو تسريب`},
  en:{name:"English",dir:"ltr",loc:"en-US",appname:"Masareef",total:"This month's total",trend:"Spending month by month",empty:"No data yet — add your first month",foot:"Your data stays on your device only · Free tool",addbtn:"+ Add this month",sheet:"Monthly spending",sheethint:"Enter what you paid — leave blank what you didn't",month:"Month",curlbl:"Currency",elec:"Electricity",water:"Water",fuel:"Fuel",net:"Internet",customlbl:"Extra item (optional)",save:"Save",customph:"Gas / subscriptions...",vsLast:"vs last month",noPrev:"First recorded month",alert:(c,p)=>`Heads up: ${c} rose ${p}% vs last month — possible waste or a leak`},
  es:{name:"Español",dir:"ltr",loc:"es-ES",appname:"Masareef",total:"Total de este mes",trend:"Gasto mes a mes",empty:"Aún no hay datos — añade tu primer mes",foot:"Tus datos quedan solo en tu dispositivo · Herramienta gratuita",addbtn:"+ Añadir este mes",sheet:"Gasto mensual",sheethint:"Introduce lo que pagaste — deja en blanco lo que no",month:"Mes",curlbl:"Moneda",elec:"Electricidad",water:"Agua",fuel:"Combustible",net:"Internet",customlbl:"Elemento extra (opcional)",save:"Guardar",customph:"Gas / suscripciones...",vsLast:"vs mes pasado",noPrev:"Primer mes registrado",alert:(c,p)=>`Atención: ${c} subió ${p}% vs el mes pasado — posible desperdicio o fuga`},
  fr:{name:"Français",dir:"ltr",loc:"fr-FR",appname:"Masareef",total:"Total de ce mois",trend:"Dépenses mois par mois",empty:"Pas encore de données — ajoutez votre premier mois",foot:"Vos données restent sur votre appareil · Outil gratuit",addbtn:"+ Ajouter ce mois",sheet:"Dépenses mensuelles",sheethint:"Saisissez ce que vous avez payé — laissez le reste vide",month:"Mois",curlbl:"Devise",elec:"Électricité",water:"Eau",fuel:"Carburant",net:"Internet",customlbl:"Élément supplémentaire (optionnel)",save:"Enregistrer",customph:"Gaz / abonnements...",vsLast:"vs mois dernier",noPrev:"Premier mois enregistré",alert:(c,p)=>`Attention : ${c} a augmenté de ${p}% vs le mois dernier — gaspillage ou fuite possible`},
@@ -274,17 +345,29 @@ const STR={
 };
 let lang='ar';
 // Food name per language (kept separate so the main table stays tidy)
-const FOOD={ar:"طعام",en:"Food",es:"Comida",fr:"Nourriture",pt:"Alimentação",de:"Lebensmittel",tr:"Gıda",ru:"Продукты",id:"Makanan",hi:"भोजन",ur:"کھانا",zh:"食品"};
+const FOOD={ar:"مقاضي البيت",en:"Groceries",es:"Compra del hogar",fr:"Courses",pt:"Compras da casa",de:"Lebensmitteleinkauf",tr:"Mutfak alışverişi",ru:"Продукты",id:"Belanja dapur",hi:"घर का राशन",ur:"گھر کا راشن",zh:"家庭买菜"};
+const GAS={ar:"غاز",en:"Cooking gas",es:"Gas",fr:"Gaz",pt:"Gás",de:"Gas",tr:"Tüp gaz",ru:"Газ",id:"Gas",hi:"गैस",ur:"گیس",zh:"燃气"};
 function foodName(){return FOOD[lang]||FOOD.en}
-function catName(k){return k==='food'?foodName():STR[lang][k]}
-const ICON={elec:'⚡',water:'💧',fuel:'⛽',net:'🌐',food:'🛒',custom:'➕'};
-const COLOR={elec:'var(--elec)',water:'var(--water)',fuel:'var(--fuel)',net:'var(--net)',food:'var(--food)',custom:'var(--custom)'};
+function gasName(){return GAS[lang]||GAS.en}
+function catName(k){return k==='food'?foodName():k==='gas'?gasName():STR[lang][k]}
+const ICON={elec:'⚡',water:'💧',gas:'🔥',fuel:'⛽',net:'🌐',food:'🛒',custom:'➕'};
+const COLOR={elec:'var(--elec)',water:'var(--water)',gas:'var(--gas)',fuel:'var(--fuel)',net:'var(--net)',food:'var(--food)',custom:'var(--custom)'};
+const BILL_KEYS=['elec','water','gas','net','fuel','food'];
+// Typical monthly household amounts, used only as input hints.
+const HINT={
+  JOD:{elec:35,water:12,gas:7,net:22,fuel:60,food:220},
+  SAR:{elec:220,water:70,gas:35,net:150,fuel:280,food:1400},
+  AED:{elec:280,water:90,gas:40,net:199,fuel:320,food:1500},
+  KWD:{elec:25,water:8,gas:4,net:15,fuel:30,food:180},
+  QAR:{elec:250,water:80,gas:40,net:150,fuel:300,food:1400},
+  EGP:{elec:450,water:120,gas:80,net:350,fuel:900,food:4500}
+};
 
 // build language dropdown
 const sel=document.getElementById('langSel');
 Object.keys(STR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=STR[k].name;sel.appendChild(o)});
 
-function load(){try{return JSON.parse(localStorage.getItem('masareef')||'[]')}catch(e){return []}}
+function load(){try{const d=JSON.parse(localStorage.getItem('masareef')||'[]');return Array.isArray(d)?d.map(m=>Object.assign({gas:0},m,{gas:+m.gas||0})):[]}catch(e){return []}}
 function save(d){try{localStorage.setItem('masareef',JSON.stringify(d))}catch(e){}}
 let data=load();
 
@@ -295,11 +378,13 @@ function setLang(l){
   appname.textContent=S.appname; t_total.textContent=S.total; t_trend.textContent=S.trend;
   t_foot.textContent=S.foot; t_addbtn.textContent=S.addbtn; t_sheet.textContent=S.sheet;
   t_sheethint.textContent=S.sheethint; t_month.textContent=S.month; t_curlbl.textContent=S.curlbl;
-  t_elec.textContent=S.elec; t_water.textContent=S.water; t_fuel.textContent=S.fuel; t_net.textContent=S.net;
+  t_elec.textContent=S.elec; t_water.textContent=S.water; t_gas.textContent=gasName(); t_fuel.textContent=S.fuel; t_net.textContent=S.net;
   t_food.textContent=foodName();
+  fillBillHints();
   t_customlbl.textContent=S.customlbl; t_save.textContent=S.save; inCustomName.placeholder=S.customph;
   t_donbtn.textContent=(DON[l]||DON.en).btn;
   yrBtn.textContent=(YR[l]||YR.en).btn;
+  if(typeof applyExportLabels==='function')applyExportLabels();
   if(document.getElementById('yr').classList.contains('show'))yrBuildYears();
   try{localStorage.setItem('masareef_lang',l)}catch(e){}
   if(typeof syncSWState==='function')syncSWState();
@@ -311,23 +396,31 @@ function monthName(ym,noYear){
   if(lang==='ar'&&typeof YR_AR_MONTHS!=='undefined'){try{return noYear?YR_AR_MONTHS[m-1]:YR_AR_MONTHS[m-1]+' '+(+y).toLocaleString('ar-EG',{useGrouping:false})}catch(e){}}
   try{return d.toLocaleDateString(STR[lang].loc,{month:'short',year:'numeric'})}catch(e){return ym}
 }
-function total(m){return (m.elec||0)+(m.water||0)+(m.fuel||0)+(m.net||0)+(m.food||0)+((m.custom&&m.custom.val)||0)}
+function total(m){return (m.elec||0)+(m.water||0)+(m.gas||0)+(m.fuel||0)+(m.net||0)+(m.food||0)+((m.custom&&m.custom.val)||0)}
+function fillBillHints(){
+  const h=HINT[inCur.value]||HINT.JOD;
+  inElec.placeholder=h.elec;inWater.placeholder=h.water;inGas.placeholder=h.gas;
+  inNet.placeholder=h.net;inFuel.placeholder=h.fuel;inFood.placeholder=h.food;
+}
 
 function render(){
   const S=STR[lang];
   data.sort((a,b)=>a.month<b.month?-1:1);
-  const last=data[data.length-1],prev=data[data.length-2];
+  const last=data[data.length-1];
+  // Only compare amounts in the same currency
+  let prev=data[data.length-2];if(prev&&prev.cur!==last.cur)prev=undefined;
+  const nextOf=ym=>{const[y,m]=ym.split('-').map(Number);return localYM(new Date(y,m,1))};
   if(last){
     heroMonth.textContent=monthName(last.month);heroTotal.textContent=fmt(total(last));heroCur.textContent=last.cur;
     if(prev){
       const d=total(last)-total(prev);const pct=total(prev)?Math.round(d/total(prev)*100):0;
       heroDelta.className='delta '+(d>0?'up':'down');
-      heroDelta.textContent=(d>0?'▲ +':'▼ ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'% '+S.vsLast+')';
+      heroDelta.textContent=(d>0?'▲ +':'▼ ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'%'+(nextOf(prev.month)===last.month?' '+S.vsLast:' / '+monthName(prev.month))+')';
     }else{heroDelta.className='delta';heroDelta.textContent=S.noPrev}
   }else{heroMonth.textContent='—';heroTotal.textContent='0';heroDelta.textContent=''}
 
   catGrid.innerHTML='';
-  const keys=['elec','water','fuel','net','food'];
+  const keys=BILL_KEYS.slice();
   if(last&&last.custom&&last.custom.name)keys.push('custom');
   keys.forEach(k=>{
     const v=last?(k==='custom'?(last.custom.val||0):(last[k]||0)):0;
@@ -340,35 +433,49 @@ function render(){
 
   alertBox.innerHTML='';
   if(last&&prev){let worst=null;
-    ['elec','water','fuel','net','food'].forEach(k=>{const pv=prev[k]||0,v=last[k]||0;
+    BILL_KEYS.forEach(k=>{const pv=prev[k]||0,v=last[k]||0;
       if(pv>0){const pct=Math.round((v-pv)/pv*100);if(pct>=30&&(!worst||pct>worst.pct))worst={k,pct}}});
     if(worst)alertBox.innerHTML=`<div class="alert">⚠️ <span>${S.alert(catName(worst.k),worst.pct)}</span></div>`;
   }
 
-  renderExtras();
+  renderExtras();renderHistory();
   const area=document.getElementById('chartArea');
   if(data.length===0){area.innerHTML=`<div class="empty">${S.empty}</div>`;return}
   const show=data.slice(-6),max=Math.max(...show.map(total),1);
   let html='<div class="bars">';
-  show.forEach(m=>{const h=Math.round(total(m)/max*100);
-    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}%"></div><span class="barlbl">${monthName(m.month,true)}</span></div>`});
+  show.forEach(m=>{const h=Math.round(total(m)/max*62);
+    html+=`<div class="barcol"><span class="barval">${fmt(total(m))}</span><div class="bar" style="height:${h}px"></div><span class="barlbl">${monthName(m.month,true)}</span></div>`});
   html+='</div>';area.innerHTML=html;
 }
 
-function openSheet(){
-  const ym=localYM();inMonth.value=ym;
-  const ex=data.find(d=>d.month===ym);
-  if(ex){inElec.value=ex.elec||'';inWater.value=ex.water||'';inFuel.value=ex.fuel||'';inNet.value=ex.net||'';inFood.value=ex.food||'';
-    inCur.value=ex.cur;inCustomName.value=ex.custom?ex.custom.name:'';inCustomVal.value=ex.custom?ex.custom.val:''}
-  else{inElec.value='';inWater.value='';inFuel.value='';inNet.value='';inFood.value='';inCustomName.value='';inCustomVal.value='';
-    if(data.length)inCur.value=data[data.length-1].cur}
+const HIST={"ar": {"title": "كل الأشهر", "edit": "عدّل", "del": "امسح هالشهر", "sure": "اضغط كمان مرة للمسح"}, "en": {"title": "All months", "edit": "Edit", "del": "Delete this month", "sure": "Tap again to delete"}, "es": {"title": "Todos los meses", "edit": "Editar", "del": "Eliminar este mes", "sure": "Toca otra vez para eliminar"}, "fr": {"title": "Tous les mois", "edit": "Modifier", "del": "Supprimer ce mois", "sure": "Touchez encore pour supprimer"}, "pt": {"title": "Todos os meses", "edit": "Editar", "del": "Excluir este mês", "sure": "Toque de novo para excluir"}, "de": {"title": "Alle Monate", "edit": "Bearbeiten", "del": "Diesen Monat löschen", "sure": "Zum Löschen erneut tippen"}, "tr": {"title": "Tüm aylar", "edit": "Düzenle", "del": "Bu ayı sil", "sure": "Silmek için tekrar dokun"}, "ru": {"title": "Все месяцы", "edit": "Изменить", "del": "Удалить этот месяц", "sure": "Нажмите ещё раз, чтобы удалить"}, "id": {"title": "Semua bulan", "edit": "Ubah", "del": "Hapus bulan ini", "sure": "Ketuk lagi untuk menghapus"}, "hi": {"title": "सभी महीने", "edit": "बदलें", "del": "यह महीना हटाएँ", "sure": "हटाने के लिए फिर से दबाएँ"}, "ur": {"title": "تمام مہینے", "edit": "ترمیم", "del": "یہ مہینہ حذف کریں", "sure": "حذف کرنے کے لیے دوبارہ دبائیں"}, "zh": {"title": "所有月份", "edit": "编辑", "del": "删除本月", "sure": "再点一次即可删除"}};
+function openSheet(ym){
+  ym=ym||localYM();inMonth.value=ym;fillMonth(ym);
   ov.classList.add('show');
+}
+// Show what is already saved for the chosen month, so saving never blanks an older month
+function fillMonth(ym){
+  const ex=data.find(d=>d.month===ym);
+  if(ex){inElec.value=ex.elec||'';inWater.value=ex.water||'';inGas.value=ex.gas||'';inFuel.value=ex.fuel||'';inNet.value=ex.net||'';inFood.value=ex.food||'';
+    inCur.value=ex.cur;inCustomName.value=ex.custom?ex.custom.name:'';inCustomVal.value=ex.custom?ex.custom.val:''}
+  else{inElec.value='';inWater.value='';inGas.value='';inFuel.value='';inNet.value='';inFood.value='';inCustomName.value='';inCustomVal.value='';
+    if(data.length)inCur.value=data[data.length-1].cur}
+  fillBillHints();
+  delBtn.hidden=!ex;delBtn.dataset.sure='';delBtn.textContent=HIST[lang].del;
+}
+function deleteMonth(){
+  if(!delBtn.dataset.sure){delBtn.dataset.sure='1';delBtn.textContent=HIST[lang].sure;return}
+  data=data.filter(d=>d.month!==inMonth.value);save(data);syncSWState();render();closeSheet();
+}
+function renderHistory(){
+  histBox.innerHTML=data.length?`<div class="sec-title">${HIST[lang].title}</div><div class="hist">${data.slice().reverse().map(m=>
+    `<button onclick="openSheet('${esc(m.month)}')"><span>${esc(monthName(m.month))}</span><b>${fmt(total(m))} ${esc(m.cur)}</b><i>${HIST[lang].edit}</i></button>`).join('')}</div>`:'';
 }
 function closeSheet(){ov.classList.remove('show')}
 function num(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v}
 function saveMonth(){
   const ym=inMonth.value;if(!ym){closeSheet();return}
-  const rec={month:ym,cur:inCur.value,elec:num('inElec'),water:num('inWater'),fuel:num('inFuel'),net:num('inNet'),food:num('inFood'),
+  const rec={month:ym,cur:inCur.value,elec:num('inElec'),water:num('inWater'),gas:num('inGas'),fuel:num('inFuel'),net:num('inNet'),food:num('inFood'),
     custom:{name:inCustomName.value.trim(),val:num('inCustomVal')}};
   const i=data.findIndex(d=>d.month===ym);if(i>=0)data[i]=rec;else data.push(rec);
   save(data);syncSWState();render();closeSheet();
@@ -444,7 +551,7 @@ YR.ar.fuelLUp=YR.ar.fuelL;
 })();
 // Levantine month names for Arabic (كانون الثاني، شباط، آذار…) instead of the Egyptian ones the browser gives.
 const YR_AR_MONTHS=["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
-const HEX={elec:'#f5b301',water:'#3a8ee6',fuel:'#e8604c',net:'#28c0a8',food:'#6cc24a',custom:'#a56cf0'};
+const HEX={elec:'#f5b301',water:'#3a8ee6',gas:'#f08a24',fuel:'#e8604c',net:'#28c0a8',food:'#6cc24a',custom:'#a56cf0'};
 const YFONT="system-ui,'Segoe UI',Tahoma,sans-serif";
 const CW=1080,CH=1350;
 let yrState={src:[],demo:false,year:null,cards:[],i:0};
@@ -456,14 +563,18 @@ function yrFmt(n){try{return(Math.round(n)).toLocaleString(STR[yrL()].loc)}catch
 function yrYearTxt(y){try{return(+y).toLocaleString(STR[yrL()].loc,{useGrouping:false})}catch(e){return y}}
 function yrPos(n){n=Math.round(n);return n>0?yrFmt(n):''}
 function yrPct(n){return yrFmt(Math.abs(n))}
-function yrCat(k){const l=yrL();if(k==='food')return FOOD[l];if(k==='custom')return yrS().extra;return STR[l][k]}
+function yrCat(k){const l=yrL();if(k==='food')return FOOD[l];if(k==='gas')return GAS[l];if(k==='custom')return yrS().extra;return STR[l][k]}
 
-// Sample year: summer/winter electricity peaks, fuel going down — only shown, never saved.
+// Sample Amman household year in JOD: summer AC, winter gas cylinders, Ramadan groceries. Never saved.
 function yrDemoData(){
-  const y=new Date().getFullYear(),E=[62,58,41,33,36,55,78,84,61,38,47,66],F=[95,92,90,88,80,76,72,70,66,64,61,60],
-        Wt=[14,13,13,15,17,21,24,25,20,16,14,14],Fd=[210,195,220,205,230,260,240,235,215,225,210,280];
-  return E.map((e,i)=>({month:`${y}-${String(i+1).padStart(2,'0')}`,cur:'JOD',elec:e,water:Wt[i],fuel:F[i],net:25,food:Fd[i],
-    custom:{name:'',val:i===8?120:0}}));
+  const y=new Date().getFullYear(),
+        E=[38,36,32,28,34,52,78,85,58,34,36,40],
+        Wt=[11,10,11,12,13,16,19,21,17,13,12,11],
+        Gs=[14,14,10,7,7,7,7,7,7,10,14,14],
+        F=[62,60,58,55,58,64,70,72,60,56,58,65],
+        Fd=[230,275,310,220,225,240,235,230,225,240,235,280];
+  return E.map((e,i)=>({month:`${y}-${String(i+1).padStart(2,'0')}`,cur:'JOD',elec:e,water:Wt[i],gas:Gs[i],fuel:F[i],net:22,food:Fd[i],
+    custom:{name:i===8?'مدرسة':'',val:i===8?85:0}}));
 }
 
 function openYear(){
@@ -477,16 +588,19 @@ function yrBuildYears(){
   const S=yrS(),years=[...new Set(yrState.src.map(m=>m.month.slice(0,4)))].sort();
   yrShareBtn.textContent=S.share;yrSaveBtn.textContent=S.save;yrDemoBtn.textContent=S.demo;yrNone.textContent=S.none;
   yrTag.textContent=S.demoTag;yrTag.style.display=yrState.demo?'':'none';
+  const XS=yrShareS();
+  yrCopyBtn.textContent=XS.copy;yrXBtn.textContent=XS.x;yrWaBtn.textContent=XS.wa;
   const has=years.length>0;
   yrEmpty.classList.toggle('show',!has);
   yrStage.style.display=has?'':'none';yrAct.style.display=has?'':'none';yrYear.style.display=has?'':'none';
+  yrShareRow.classList.toggle('show',has);
   yrProg.innerHTML='';
   if(!has)return;
   yrYear.innerHTML='';years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;yrYear.appendChild(o)});
   const pick=years.includes(yrState.year)?yrState.year:years[years.length-1];
   yrYear.value=pick;yrPickYear(pick);
 }
-function yrPickYear(y){yrState.year=y;yrState.cards=yrCards(y);yrState.i=0;yrShow()}
+function yrPickYear(y){yrState.year=y;yrState.cards=yrCards(y);yrState.i=0;yrShow();yrSyncShareLinks()}
 
 function yrCards(Y){
   const S=yrS();
@@ -513,14 +627,14 @@ function yrCards(Y){
       cards.push({bg:down?['#3ee0b0','#1fa2ff']:['#ff6b6b','#ff9a76'],ink:down?'#03201c':'#2a0505',kicker:down?S.fuelDownK:S.fuelUpK,emoji:'⛽',
         big:(down?'−':'+')+yrPct(p)+'%',lines:(down?S.fuelL:S.fuelLUp)(money(a),money(b)),bars:{vals:ms.map(m=>m.fuel||0),hi:-1}});}}
 
-  const keys=['elec','water','fuel','net','food','custom'],sums={};
+  const keys=BILL_KEYS.concat(['custom']),sums={};
   keys.forEach(k=>sums[k]=ms.reduce((s,m)=>s+(k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)),0));
   if(tot>0){const top=keys.reduce((a,b)=>sums[b]>sums[a]?b:a);
     cards.push({bg:['#a66cff','#ff6ec7'],ink:'#ffffff',kicker:S.shareK,emoji:ICON[top]==='➕'?'🧾':ICON[top],big:yrPct(sums[top]/tot*100)+'%',
       lines:S.shareL(yrCat(top)),share:keys.filter(k=>sums[k]>0).map(k=>({k,v:sums[k]/tot})).sort((a,b)=>b.v-a.v)});}
 
   let jump=null;
-  for(let i=1;i<n;i++)['elec','water','fuel','net','food'].forEach(k=>{const pv=ms[i-1][k]||0,v=ms[i][k]||0;
+  for(let i=1;i<n;i++)BILL_KEYS.forEach(k=>{const pv=ms[i-1][k]||0,v=ms[i][k]||0;
     if(pv>0){const p=Math.round((v-pv)/pv*100);if(!jump||p>jump.p)jump={k,p,i,pv,v}}});
   if(jump&&jump.p>=20)cards.push({bg:['#ff5f6d','#ffc371'],ink:'#2a0505',kicker:S.jumpK,emoji:ICON[jump.k],big:'+'+yrPct(jump.p)+'%',
     lines:S.jumpL(yrCat(jump.k),yrMonth(ms[jump.i-1].month),yrMonth(ms[jump.i].month),money(jump.pv),money(jump.v))});
@@ -548,6 +662,7 @@ function yrWrap(x,t,maxW){const w=String(t).split(' '),out=[];let line='';
 function yrDraw(cv,c){
   const x=cv.getContext('2d'),S=yrS(),dir=STR[yrL()].dir;
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,CW,CH);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   const g=x.createLinearGradient(0,0,CW,CH);g.addColorStop(0,c.bg[0]);g.addColorStop(1,c.bg[1]);x.fillStyle=g;x.fillRect(0,0,CW,CH);
   x.fillStyle='#fff';[[.88,.1,280,.18],[.06,.92,340,.15],[.15,.22,120,.1],[.95,.7,90,.12]].forEach(([a,b,r,o])=>{x.globalAlpha=o;x.beginPath();x.arc(CW*a,CH*b,r,0,7);x.fill()});
   x.globalAlpha=1;x.direction=dir;x.textAlign='center';x.textBaseline='middle';
@@ -577,8 +692,10 @@ function yrDraw(cv,c){
     const top3=c.share.slice(0,3),cw=W/top3.length;
     top3.forEach((s,i)=>{const idx=dir==='rtl'?top3.length-1-i:i;x.fillText(`${ICON[s.k]} ${yrPct(s.v*100)}%`,X0+cw*idx+cw/2,Y0+125)})}
   // footer
-  x.font=`700 38px ${YFONT}`;x.fillStyle=ink;x.globalAlpha=.7;
-  x.fillText(`💡 ${STR[yrL()].appname}  |  ${yrYearTxt(yrState.year)}${yrState.demo?"  |  "+S.demoTag:""}`,CW/2,CH-75);x.globalAlpha=1;
+  x.font=`700 36px ${YFONT}`;x.fillStyle=ink;x.globalAlpha=.78;
+  x.fillText(`💡 ${STR[yrL()].appname}  |  ${yrYearTxt(yrState.year)}${yrState.demo?"  |  "+S.demoTag:""}`,CW/2,CH-92);
+  x.font=`600 28px ${YFONT}`;x.globalAlpha=.62;
+  x.fillText('mussabaraj.github.io/masareef',CW/2,CH-52);x.globalAlpha=1;
 }
 
 function yrBlob(){return new Promise(r=>yrCv.toBlob(r,'image/png'))}
@@ -587,7 +704,9 @@ async function yrSave(){const b=await yrBlob(),a=document.createElement('a');a.h
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function yrShare(){
   const b=await yrBlob(),f=new File([b],yrFile(),{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:yrS().shareText(yrState.year)})}catch(e){}}
+  const text=yrSharePayload();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text,url:APP_URL})}catch(e){}}
+  else if(navigator.share){try{await navigator.share({text,url:APP_URL})}catch(e){}}
   else yrSave();   // desktop browsers without file sharing: save the image instead
 }
 (function(){ // swipe + keyboard
@@ -625,7 +744,7 @@ const DEF_SET={goals:{},remDay:5,notif:false};
 function loadSet(){try{return Object.assign({},DEF_SET,JSON.parse(localStorage.getItem('masareef_set')||'{}'))}catch(e){return Object.assign({},DEF_SET)}}
 function saveSet(){try{localStorage.setItem('masareef_set',JSON.stringify(SET))}catch(e){};syncSWState()}
 let SET=loadSet();
-const GKEYS=['elec','water','fuel','net','food','custom'];
+const GKEYS=['elec','water','gas','net','fuel','food','custom'];
 function valOf(m,k){return k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)}
 // Savings for one month = sum over items with a goal and a recorded amount of (goal − amount)
 function monthSaved(m){let s=0;GKEYS.forEach(k=>{const g=+SET.goals[k]||0,v=valOf(m,k);if(g>0&&v>0)s+=g-v});return s}
@@ -648,6 +767,8 @@ function renderExtras(){
   // reminder banner: from the reminder day on, if this month isn't entered yet
   const now=new Date(),ym=localYM(now),due=now.getDate()>=SET.remDay&&!data.some(d=>d.month===ym);
   remindBox.innerHTML=due?`<div class="remind"><span>🧾 ${S.remBanner(monthName(ym))}</span><button onclick="openSheet()">${S.remBtn}</button></div>`:'';
+  const shareBtn=document.getElementById('t_sharemo');
+  if(shareBtn){shareBtn.style.display=data.length?'':'none';shareBtn.textContent=(EXS().shareMo||EX.en.shareMo)}
   try{if(navigator.setAppBadge){due?navigator.setAppBadge(1):navigator.clearAppBadge()}}catch(e){}
 }
 
@@ -655,6 +776,7 @@ function openSet(){
   const S=T();
   t_set.textContent=S.set;t_goalSec.textContent=S.goalSec;t_goalHint.textContent=S.goalHint;t_remSec.textContent=S.remSec;
   t_remDay.textContent=S.remDay;t_remCal.textContent=S.remCal;t_dataSec.textContent=S.dataSec;t_exp.textContent=S.exp;t_imp.textContent=S.imp;t_done.textContent=S.done;
+  applyExportLabels();
   t_install.textContent=S.install;t_ios.textContent=S.ios;
   const supported='Notification' in window&&'serviceWorker' in navigator;
   t_remNotif.textContent=SET.notif&&supported&&Notification.permission==='granted'?S.remNotifOn:S.remNotif;
@@ -712,6 +834,191 @@ function importData(inp){
   r.readAsText(f);
 }
 
+// ===== Household CSV/Excel export + printable A4 annual summary =====
+const APP_URL='https://mussabaraj.github.io/masareef/';
+const COPYRIGHT='© 2026 مصعب الأعرج — جميع الحقوق محفوظة';
+const EX={
+ ar:{csvSet:"📊 صدّر Excel",pdfSet:"🖨️ اطبع ملخص السنة",
+     empty:"ما في بيانات للتصدير — أضف شهر واحد على الأقل",month:"الشهر",cur:"العملة",extra:"البند الإضافي",extraVal:"قيمة البند الإضافي",
+     total:"المجموع الشهري",yearTot:"مجموع السنة",annual:"ملخص فواتير البيت السنوي",printed:"تاريخ الطباعة",note:"احفظ كـ PDF من نافذة الطباعة. البيانات من جهازك فقط.",
+     copy:"نسخ الملخص",x:"شارك على X",wa:"واتساب",copied:"تم نسخ الملخص ✓",copyFail:"ما قدرت أنسخ — انسخ يدوياً",
+     shareMo:"شارك مصروف هالشهر",shareMoText:(m,t,lines)=>`مصروف بيتنا لـ ${m}\nالمجموع: ${t}\n${lines}\n${APP_URL}`},
+ en:{csvSet:"📊 Export Excel",pdfSet:"🖨️ Print annual summary",
+     empty:"Nothing to export yet — add at least one month",month:"Month",cur:"Currency",extra:"Extra item",extraVal:"Extra amount",
+     total:"Monthly total",yearTot:"Year total",annual:"Annual household bill summary",printed:"Printed on",note:"Use the print dialog to save as PDF. Data stays on your device.",
+     copy:"Copy summary",x:"Share on X",wa:"WhatsApp",copied:"Summary copied ✓",copyFail:"Could not copy — please copy manually",
+     shareMo:"Share this month",shareMoText:(m,t,lines)=>`Our household bills for ${m}\nTotal: ${t}\n${lines}\n${APP_URL}`},
+ es:{csvSet:"📊 Exportar Excel",pdfSet:"🖨️ Imprimir resumen anual",
+     empty:"Aún no hay datos — añade al menos un mes",month:"Mes",cur:"Moneda",extra:"Extra",extraVal:"Importe extra",
+     total:"Total mensual",yearTot:"Total anual",annual:"Resumen anual de facturas del hogar",printed:"Impreso el",note:"Usa el diálogo de impresión para guardar como PDF.",
+     copy:"Copiar resumen",x:"Compartir en X",wa:"WhatsApp",copied:"Resumen copiado ✓",copyFail:"No se pudo copiar"},
+ fr:{csvSet:"📊 Exporter Excel",pdfSet:"🖨️ Imprimer le résumé annuel",
+     empty:"Pas encore de données — ajoutez au moins un mois",month:"Mois",cur:"Devise",extra:"Extra",extraVal:"Montant extra",
+     total:"Total mensuel",yearTot:"Total annuel",annual:"Résumé annuel des factures du foyer",printed:"Imprimé le",note:"Utilisez l'impression pour enregistrer en PDF.",
+     copy:"Copier le résumé",x:"Partager sur X",wa:"WhatsApp",copied:"Résumé copié ✓",copyFail:"Copie impossible"},
+ pt:{csvSet:"📊 Exportar Excel",pdfSet:"🖨️ Imprimir resumo anual",
+     empty:"Ainda sem dados — adicione pelo menos um mês",month:"Mês",cur:"Moeda",extra:"Extra",extraVal:"Valor extra",
+     total:"Total mensal",yearTot:"Total anual",annual:"Resumo anual das contas da casa",printed:"Impresso em",note:"Use a impressão para salvar como PDF.",
+     copy:"Copiar resumo",x:"Compartilhar no X",wa:"WhatsApp",copied:"Resumo copiado ✓",copyFail:"Não foi possível copiar"},
+ de:{csvSet:"📊 Excel exportieren",pdfSet:"🖨️ Jahresübersicht drucken",
+     empty:"Noch keine Daten — füge mindestens einen Monat hinzu",month:"Monat",cur:"Währung",extra:"Extra",extraVal:"Extra-Betrag",
+     total:"Monatssumme",yearTot:"Jahressumme",annual:"Jährliche Haushaltsrechnungen",printed:"Gedruckt am",note:"Im Druckdialog als PDF speichern.",
+     copy:"Kopieren",x:"Auf X teilen",wa:"WhatsApp",copied:"Kopiert ✓",copyFail:"Kopieren fehlgeschlagen"},
+ tr:{csvSet:"📊 Excel dışa aktar",pdfSet:"🖨️ Yıllık özeti yazdır",
+     empty:"Henüz veri yok — en az bir ay ekle",month:"Ay",cur:"Para birimi",extra:"Ek kalem",extraVal:"Ek tutar",
+     total:"Aylık toplam",yearTot:"Yıllık toplam",annual:"Yıllık ev faturası özeti",printed:"Yazdırma tarihi",note:"PDF olarak kaydetmek için yazdırma penceresini kullan.",
+     copy:"Özeti kopyala",x:"X'te paylaş",wa:"WhatsApp",copied:"Özet kopyalandı ✓",copyFail:"Kopyalanamadı"},
+ ru:{csvSet:"📊 Экспорт Excel",pdfSet:"🖨️ Печать годового отчёта",
+     empty:"Пока нет данных — добавьте хотя бы один месяц",month:"Месяц",cur:"Валюта",extra:"Доп. статья",extraVal:"Сумма доп.",
+     total:"Итого за месяц",yearTot:"Итого за год",annual:"Годовой отчёт по домашним счетам",printed:"Дата печати",note:"В окне печати сохраните как PDF.",
+     copy:"Копировать",x:"Поделиться в X",wa:"WhatsApp",copied:"Сводка скопирована ✓",copyFail:"Не удалось скопировать"},
+ id:{csvSet:"📊 Ekspor Excel",pdfSet:"🖨️ Cetak ringkasan tahunan",
+     empty:"Belum ada data — tambahkan minimal satu bulan",month:"Bulan",cur:"Mata uang",extra:"Item tambahan",extraVal:"Jumlah tambahan",
+     total:"Total bulanan",yearTot:"Total tahunan",annual:"Ringkasan tagihan rumah tahunan",printed:"Dicetak pada",note:"Gunakan dialog cetak untuk menyimpan PDF.",
+     copy:"Salin ringkasan",x:"Bagikan di X",wa:"WhatsApp",copied:"Ringkasan disalin ✓",copyFail:"Gagal menyalin"},
+ hi:{csvSet:"📊 Excel निर्यात",pdfSet:"🖨️ वार्षिक सारांश प्रिंट",
+     empty:"अभी डेटा नहीं — कम से कम एक महीना जोड़ें",month:"महीना",cur:"मुद्रा",extra:"अतिरिक्त मद",extraVal:"अतिरिक्त राशि",
+     total:"मासिक कुल",yearTot:"वार्षिक कुल",annual:"घर के बिलों का वार्षिक सारांश",printed:"प्रिंट तिथि",note:"PDF सहेजने के लिए प्रिंट डायलॉग इस्तेमाल करें।",
+     copy:"सारांश कॉपी",x:"X पर शेयर",wa:"WhatsApp",copied:"सारांश कॉपी हो गया ✓",copyFail:"कॉपी नहीं हो सका"},
+ ur:{csvSet:"📊 Excel برآمد",pdfSet:"🖨️ سالانہ خلاصہ پرنٹ",
+     empty:"ابھی ڈیٹا نہیں — کم از کم ایک مہینہ شامل کریں",month:"مہینہ",cur:"کرنسی",extra:"اضافی مد",extraVal:"اضافی رقم",
+     total:"ماہانہ کل",yearTot:"سالانہ کل",annual:"گھر کے بلوں کا سالانہ خلاصہ",printed:"پرنٹ کی تاریخ",note:"PDF محفوظ کرنے کے لیے پرنٹ ڈائیلاگ استعمال کریں۔",
+     copy:"خلاصہ کاپی",x:"X پر شیئر",wa:"واٹس ایپ",copied:"خلاصہ کاپی ہو گیا ✓",copyFail:"کاپی نہیں ہو سکا"},
+ zh:{csvSet:"📊 导出 Excel",pdfSet:"🖨️ 打印年度汇总",
+     empty:"暂无数据 — 请至少添加一个月",month:"月份",cur:"货币",extra:"附加项目",extraVal:"附加金额",
+     total:"月合计",yearTot:"年合计",annual:"家庭账单年度汇总",printed:"打印日期",note:"在打印对话框中另存为 PDF。数据仅保存在本设备。",
+     copy:"复制总结",x:"分享到 X",wa:"WhatsApp",copied:"已复制总结 ✓",copyFail:"无法复制"}
+};
+function EXS(){return EX[lang]||EX.en}
+function yrShareS(){return EXS()}
+function applyExportLabels(){
+  const S=EXS();
+  const csvSet=document.getElementById('t_csv'),pdfSet=document.getElementById('t_pdf');
+  if(csvSet)csvSet.textContent=S.csvSet;if(pdfSet)pdfSet.textContent=S.pdfSet;
+  const copyEl=document.getElementById('t_copy');if(copyEl)copyEl.textContent=COPYRIGHT;
+  const shareBtn=document.getElementById('t_sharemo');
+  if(shareBtn)shareBtn.textContent=S.shareMo||EX.en.shareMo;
+}
+function csvCell(v){const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function numOr0(n){return Math.round((+n||0)*100)/100}
+function yearsIn(rows){return [...new Set(rows.map(m=>m.month.slice(0,4)))].sort()}
+function exportCSV(){
+  const S=EXS();
+  if(!data.length){alert(S.empty);return}
+  const rows=data.slice().sort((a,b)=>a.month<b.month?-1:1);
+  const head=[S.month,S.cur,STR[lang].elec,STR[lang].water,gasName(),STR[lang].net,STR[lang].fuel,foodName(),S.extra,S.extraVal,S.total];
+  const lines=[head.map(csvCell).join(',')];
+  rows.forEach(m=>{
+    lines.push([m.month,m.cur,numOr0(m.elec),numOr0(m.water),numOr0(m.gas),numOr0(m.net),numOr0(m.fuel),numOr0(m.food),
+      (m.custom&&m.custom.name)||'',numOr0(m.custom&&m.custom.val),numOr0(total(m))].map(csvCell).join(','));
+  });
+  lines.push('');
+  lines.push([S.yearTot,S.cur,STR[lang].elec,STR[lang].water,gasName(),STR[lang].net,STR[lang].fuel,foodName(),S.extraVal,S.total].map(csvCell).join(','));
+  yearsIn(rows).forEach(y=>{
+    const ms=rows.filter(m=>m.month.startsWith(y));
+    const curCount={};ms.forEach(m=>curCount[m.cur]=(curCount[m.cur]||0)+1);
+    const C=Object.keys(curCount).sort((a,b)=>curCount[b]-curCount[a])[0]||'';
+    const same=ms.filter(m=>m.cur===C);
+    const sum=k=>same.reduce((s,m)=>s+(k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)),0);
+    lines.push([y,C,numOr0(sum('elec')),numOr0(sum('water')),numOr0(sum('gas')),numOr0(sum('net')),numOr0(sum('fuel')),numOr0(sum('food')),
+      numOr0(sum('custom')),numOr0(same.reduce((s,m)=>s+total(m),0))].map(csvCell).join(','));
+  });
+  // UTF-8 BOM so Excel opens Arabic correctly
+  const csv='\uFEFF'+lines.join('\r\n');
+  dl(new Blob([csv],{type:'text/csv;charset=utf-8'}),'masareef-household-bills-'+localYM()+'.csv');
+}
+function moneyPlain(n,cur){return fmt(n)+' '+cur}
+function printAnnual(){
+  const S=EXS();
+  if(!data.length){alert(S.empty);return}
+  const rows=data.slice().sort((a,b)=>a.month<b.month?-1:1);
+  const dir=STR[lang].dir;
+  let html=`<h1>💡 ${esc(STR[lang].appname)}</h1><div class="pr-sub">${esc(S.annual)} · ${esc(APP_URL)}</div>`;
+  yearsIn(rows).forEach(y=>{
+    const ms=rows.filter(m=>m.month.startsWith(y));
+    const curCount={};ms.forEach(m=>curCount[m.cur]=(curCount[m.cur]||0)+1);
+    const C=Object.keys(curCount).sort((a,b)=>curCount[b]-curCount[a])[0]||'';
+    const same=ms.filter(m=>m.cur===C);
+    html+=`<section class="pr-year"><h2>${esc(S.annual)} ${esc(y)} · ${esc(C)}</h2>`;
+    html+=`<table><thead><tr><th class="nm">${esc(S.month)}</th><th>${esc(STR[lang].elec)}</th><th>${esc(STR[lang].water)}</th><th>${esc(gasName())}</th><th>${esc(STR[lang].net)}</th><th>${esc(STR[lang].fuel)}</th><th>${esc(foodName())}</th><th>${esc(S.extra)}</th><th>${esc(S.total)}</th></tr></thead><tbody>`;
+    same.forEach(m=>{
+      const extra=(m.custom&&m.custom.name)?`${esc(m.custom.name)} ${fmt(m.custom.val||0)}`:(m.custom&&m.custom.val?fmt(m.custom.val):'—');
+      html+=`<tr><td class="nm">${esc(monthName(m.month))}</td><td>${fmt(m.elec||0)}</td><td>${fmt(m.water||0)}</td><td>${fmt(m.gas||0)}</td><td>${fmt(m.net||0)}</td><td>${fmt(m.fuel||0)}</td><td>${fmt(m.food||0)}</td><td>${extra}</td><td>${fmt(total(m))}</td></tr>`;
+    });
+    const sum=k=>same.reduce((s,m)=>s+(k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)),0);
+    html+=`</tbody><tfoot><tr><td class="nm">${esc(S.yearTot)}</td><td>${fmt(sum('elec'))}</td><td>${fmt(sum('water'))}</td><td>${fmt(sum('gas'))}</td><td>${fmt(sum('net'))}</td><td>${fmt(sum('fuel'))}</td><td>${fmt(sum('food'))}</td><td>${fmt(sum('custom'))}</td><td>${fmt(same.reduce((s,m)=>s+total(m),0))} ${esc(C)}</td></tr></tfoot></table></section>`;
+  });
+  html+=`<p class="pr-note">${esc(S.printed)}: ${esc(new Date().toLocaleDateString(STR[lang].loc))} · ${esc(S.note)}</p>`;
+  html+=`<div class="pr-copy">${COPYRIGHT}</div>`;
+  const box=document.getElementById('printReport');
+  box.setAttribute('dir',dir);box.setAttribute('lang',lang);box.innerHTML=html;
+  window.print();
+}
+function yrYearRows(){
+  const Y=yrState.year;if(!Y)return[];
+  let ms=yrState.src.filter(m=>m.month.startsWith(Y));
+  const cnt={};ms.forEach(m=>cnt[m.cur]=(cnt[m.cur]||0)+1);
+  const C=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  return ms.filter(m=>m.cur===C).sort((a,b)=>a.month<b.month?-1:1);
+}
+function yrSummaryText(){
+  const S=yrS(),ms=yrYearRows();
+  if(!ms.length)return S.shareText(yrState.year||'')+'\n'+APP_URL;
+  const C=ms[0].cur,n=ms.length,tot=ms.reduce((s,m)=>s+total(m),0),avg=tot/n;
+  const keys=BILL_KEYS.concat(['custom']),sums={};
+  keys.forEach(k=>sums[k]=ms.reduce((s,m)=>s+(k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)),0));
+  const top=keys.reduce((a,b)=>sums[b]>sums[a]?b:a);
+  const lines=[
+    S.shareText(yrState.year),
+    S.introL(yrFmt(n),`${yrFmt(tot)} ${C}`).filter(Boolean).join(' — '),
+    S.outroL(`${yrFmt(avg)} ${C}`)[0],
+    `${S.shareK}: ${yrCat(top)} (${yrPct(tot?sums[top]/tot*100:0)}%)`,
+    APP_URL
+  ];
+  return lines.join('\n');
+}
+function yrSharePayload(){return yrSummaryText()}
+function yrSyncShareLinks(){
+  const text=yrSharePayload();
+  const x=document.getElementById('yrXBtn'),wa=document.getElementById('yrWaBtn');
+  if(x)x.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text);
+  if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(text);
+}
+function yrToast(msg){
+  const el=document.getElementById('yrToast');if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(yrToast._t);yrToast._t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+function monthShareText(){
+  const last=data[data.length-1];if(!last)return'';
+  const S=EXS();
+  const bits=BILL_KEYS.filter(k=>last[k]>0).map(k=>`${catName(k)} ${fmt(last[k])}`);
+  if(last.custom&&last.custom.val)bits.push(`${last.custom.name||S.extra} ${fmt(last.custom.val)}`);
+  const textFn=S.shareMoText||EX.en.shareMoText;
+  return textFn(monthName(last.month),`${fmt(total(last))} ${last.cur}`,bits.join(' · '));
+}
+function shareMonth(){
+  if(!data.length){alert(EXS().empty);return}
+  const text=monthShareText();
+  const wa='https://wa.me/?text='+encodeURIComponent(text);
+  if(navigator.share){navigator.share({text,url:APP_URL}).catch(()=>{window.open(wa,'_blank')})}
+  else window.open(wa,'_blank');
+}
+async function yrCopySummary(){
+  const text=yrSharePayload(),S=EXS();
+  let ok=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);ok=true}}catch(e){}
+  if(!ok){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;inset-inline-start:-9999px;top:0';
+      document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);
+      ok=document.execCommand('copy');ta.remove();
+    }catch(e){}
+  }
+  yrToast(ok?S.copied:S.copyFail);
+}
+
 // Install: Android/desktop Chrome gives an install prompt; iPhone needs Safari's "Add to Home Screen"
 let installEvt=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -723,7 +1030,7 @@ async function doInstall(){if(!installEvt)return;installEvt.prompt();await insta
 
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
-let startLang='ar';try{const s=localStorage.getItem('masareef_lang');if(s&&STR[s])startLang=s}catch(e){}
+let startLang=(navigator.language||'ar').slice(0,2).toLowerCase();if(!STR[startLang])startLang='en';try{const s=localStorage.getItem('masareef_lang');if(s&&STR[s])startLang=s}catch(e){}
 setLang(startLang);
 syncSWState();
 if(new URLSearchParams(location.search).has('add'))openSheet();
