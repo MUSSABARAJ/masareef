@@ -1,5 +1,5 @@
 // مصاريفي — service worker: يخلي التطبيق يشتغل بدون نت ويرسل تذكير الشهر
-const CACHE='masareef-v5';
+const CACHE='masareef-v7';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
