@@ -367,9 +367,13 @@ const HINT={
 const sel=document.getElementById('langSel');
 Object.keys(STR).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=STR[k].name;sel.appendChild(o)});
 
+// Default currency for a first visit, from the phone's time zone.
+const TZCUR={'Asia/Riyadh':'SAR','Asia/Dubai':'AED','Asia/Kuwait':'KWD','Asia/Qatar':'QAR','Africa/Cairo':'EGP','Europe/London':'GBP','Europe/Istanbul':'TRY','Asia/Kolkata':'INR','Asia/Calcutta':'INR','Asia/Jakarta':'IDR','Asia/Makassar':'IDR','America/Sao_Paulo':'BRL','Europe/Moscow':'RUB','Asia/Karachi':'PKR','Asia/Shanghai':'CNY','Europe/Paris':'EUR','Europe/Berlin':'EUR','Europe/Madrid':'EUR','Europe/Rome':'EUR','Europe/Amsterdam':'EUR','Europe/Vienna':'EUR','Europe/Brussels':'EUR','America/New_York':'USD','America/Chicago':'USD','America/Denver':'USD','America/Los_Angeles':'USD'};
+function guessCur(){try{return TZCUR[Intl.DateTimeFormat().resolvedOptions().timeZone]||'JOD'}catch(e){return 'JOD'}}
 function load(){try{const d=JSON.parse(localStorage.getItem('masareef')||'[]');return Array.isArray(d)?d.map(m=>Object.assign({gas:0},m,{gas:+m.gas||0})):[]}catch(e){return []}}
 function save(d){try{localStorage.setItem('masareef',JSON.stringify(d))}catch(e){}}
 let data=load();
+if(!data.length){inCur.value=guessCur();heroCur.textContent=inCur.value}
 
 function setLang(l){
   lang=l;const S=STR[l];
@@ -390,7 +394,7 @@ function setLang(l){
   if(typeof syncSWState==='function')syncSWState();
   render();
 }
-function fmt(n){try{return(Math.round(n*100)/100).toLocaleString(STR[lang].loc)}catch(e){return Math.round(n*100)/100}}
+function fmt(n){n=Math.round(n*1000)/1000;try{return n.toLocaleString(STR[lang].loc,{maximumFractionDigits:3})}catch(e){return n}}
 function monthName(ym,noYear){
   if(!ym)return'—';const[y,m]=ym.split('-');const d=new Date(y,m-1,1);
   if(lang==='ar'&&typeof YR_AR_MONTHS!=='undefined'){try{return noYear?YR_AR_MONTHS[m-1]:YR_AR_MONTHS[m-1]+' '+(+y).toLocaleString('ar-EG',{useGrouping:false})}catch(e){}}
@@ -398,7 +402,7 @@ function monthName(ym,noYear){
 }
 function total(m){return (m.elec||0)+(m.water||0)+(m.gas||0)+(m.fuel||0)+(m.net||0)+(m.food||0)+((m.custom&&m.custom.val)||0)}
 function fillBillHints(){
-  const h=HINT[inCur.value]||HINT.JOD;
+  const h=HINT[inCur.value]||{elec:'',water:'',gas:'',net:'',fuel:'',food:''};
   inElec.placeholder=h.elec;inWater.placeholder=h.water;inGas.placeholder=h.gas;
   inNet.placeholder=h.net;inFuel.placeholder=h.fuel;inFood.placeholder=h.food;
 }
@@ -414,8 +418,8 @@ function render(){
     heroMonth.textContent=monthName(last.month);heroTotal.textContent=fmt(total(last));heroCur.textContent=last.cur;
     if(prev){
       const d=total(last)-total(prev);const pct=total(prev)?Math.round(d/total(prev)*100):0;
-      heroDelta.className='delta '+(d>0?'up':'down');
-      heroDelta.textContent=(d>0?'▲ +':'▼ ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'%'+(nextOf(prev.month)===last.month?' '+S.vsLast:' / '+monthName(prev.month))+')';
+      heroDelta.className='delta '+(d>0?'up':d<0?'down':'');
+      heroDelta.textContent=(d>0?'▲ +':d<0?'▼ ':'= ')+fmt(Math.abs(d))+' '+last.cur+'  ('+(d>0?'+':'')+pct+'%'+(nextOf(prev.month)===last.month?' '+S.vsLast:' / '+monthName(prev.month))+')';
     }else{heroDelta.className='delta';heroDelta.textContent=S.noPrev}
   }else{heroMonth.textContent='—';heroTotal.textContent='0';heroDelta.textContent=''}
 
@@ -472,9 +476,9 @@ function renderHistory(){
     `<button onclick="openSheet('${esc(m.month)}')"><span>${esc(monthName(m.month))}</span><b>${fmt(total(m))} ${esc(m.cur)}</b><i>${HIST[lang].edit}</i></button>`).join('')}</div>`:'';
 }
 function closeSheet(){ov.classList.remove('show')}
-function num(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?0:v}
+function num(id){const v=parseFloat(document.getElementById(id).value);return v>0?v:0}
 function saveMonth(){
-  const ym=inMonth.value;if(!ym){closeSheet();return}
+  const ym=inMonth.value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)){inMonth.focus();inMonth.style.borderColor='var(--warn)';return}inMonth.style.borderColor='';
   const rec={month:ym,cur:inCur.value,elec:num('inElec'),water:num('inWater'),gas:num('inGas'),fuel:num('inFuel'),net:num('inNet'),food:num('inFood'),
     custom:{name:inCustomName.value.trim(),val:num('inCustomVal')}};
   const i=data.findIndex(d=>d.month===ym);if(i>=0)data[i]=rec;else data.push(rec);
@@ -497,11 +501,13 @@ function requestDon(){alert(don().reqMsg)}
 // ===== Year in review (ملخص السنة) =====
 // Cards are drawn straight onto a canvas, so what you see is exactly the image that gets shared.
 // Texts exist for all 12 app languages; Arabic uses Levantine month names.
+// شهر واحد، شهرين، 3 أشهر، 12 شهر. The count arrives already written in Arabic digits.
+function arMonthsN(n){const k=+String(n).replace(/[٠-٩]/g,d=>d.charCodeAt(0)&15);return k===1?'شهر واحد':k===2?'شهرين':k<=10?n+' أشهر':n+' شهر'}
 const YR={
  ar:{btn:"✨ ملخص سنتك",share:"📤 شارك البطاقة",save:"⬇️ حفظ كصورة",demo:"✨ جرّب ببيانات تجريبية",demoTag:"بيانات تجريبية",
   none:"لسه ما في بيانات كفاية للملخص. سجّل مصاريف شهر واحد على الأقل، أو شوف كيف بيطلع الملخص ببيانات تجريبية.",
   shareText:y=>`ملخص مصاريفي لسنة ${y} 💡`,
-  introK:"ملخص سنتك",introU:"",introL:(n,t)=>[`سجّلت مصاريف ${n} شهر`,`ومجموعها ${t}`],
+  introK:"ملخص سنتك",introU:"",introL:(n,t)=>[`سجّلت مصاريف ${arMonthsN(n)}`,`ومجموعها ${t}`],
   elecK:"⚡ أغلى شهر كهرباء",elecL:(m,p)=>[`فاتورة ${m} كانت الأعلى بالسنة`,p?`أعلى من معدّلك الشهري بـ ${p}%`:""],
   fuelDownK:"⛽ وفّرت على الوقود",fuelUpK:"⛽ الوقود غلي عليك",
   fuelL:(a,b)=>[`معدّلك الشهري صار ${b}`,`بعد ما كان ${a} أول السنة`],
@@ -755,7 +761,7 @@ function renderExtras(){
   // savings line in the hero card
   heroSaved.innerHTML='';
   if(last&&hasGoals()){
-    const ms=monthSaved(last),all=data.reduce((a,m)=>a+monthSaved(m),0);
+    const ms=monthSaved(last),all=data.filter(m=>m.cur===last.cur).reduce((a,m)=>a+monthSaved(m),0);
     heroSaved.innerHTML=`<span>${S.savedMonth}: <b class="${ms<0?'neg':''}">${ms<0?'−':''}${fmt(Math.abs(ms))}</b></span><span>${S.savedAll}: <b class="${all<0?'neg':''}">${all<0?'−':''}${fmt(Math.abs(all))}</b> ${esc(last.cur)}</span>`;
   }
   // goal bar under each item card (cards are rendered in GKEYS order by render())
@@ -805,7 +811,9 @@ function downloadICS(){
     'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+S.notifBody,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   dl(new Blob([ics],{type:'text/calendar'}),'masareef-reminder.ics');
 }
-function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function dl(blob,name){
+  if(window.claude&&window.claude.use){try{const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:blob});return}}catch(e){if(e&&e.code==='declined')return}} // inside Claude
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 // Phone notifications (Android/Chrome, installed app): periodic background sync checks once in a while
 async function enableNotif(){
@@ -826,10 +834,17 @@ async function syncSWState(){
 
 // Backup: data lives only on this phone, so let people save/restore a file
 function exportData(){dl(new Blob([JSON.stringify({app:'masareef',v:1,data,settings:SET},null,1)],{type:'application/json'}),'masareef-backup-'+localYM()+'.json')}
+// Restoring adds the file's months: a month in the file replaces the same month here, and the others stay.
+function mergeMonths(rows){
+  const n=v=>+v>0?+v:0,by={};data.forEach(m=>by[m.month]=m);
+  rows.filter(m=>m&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m.month)).forEach(m=>{const c=m.custom||{};by[m.month]={month:m.month,cur:/^[A-Z]{3}$/.test(m.cur)?m.cur:'JOD',
+    elec:n(m.elec),water:n(m.water),gas:n(m.gas),fuel:n(m.fuel),net:n(m.net),food:n(m.food),custom:{name:String(c.name||'').slice(0,60),val:n(c.val)}}});
+  data=Object.values(by);
+}
 function importData(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.data))throw 0;
-      data=o.data.filter(m=>m&&/^\d{4}-\d{2}$/.test(m.month));save(data);if(o.settings){SET=Object.assign({},DEF_SET,o.settings);saveSet()}
+      mergeMonths(o.data);save(data);if(o.settings){SET=Object.assign({},DEF_SET,o.settings);saveSet()}
       render();alert(T().impOk)}catch(e){alert(T().impBad)}inp.value=''};
   r.readAsText(f);
 }
@@ -900,7 +915,7 @@ function applyExportLabels(){
   if(shareBtn)shareBtn.textContent=S.shareMo||EX.en.shareMo;
 }
 function csvCell(v){const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
-function numOr0(n){return Math.round((+n||0)*100)/100}
+function numOr0(n){return Math.round((+n||0)*1000)/1000}
 function yearsIn(rows){return [...new Set(rows.map(m=>m.month.slice(0,4)))].sort()}
 function exportCSV(){
   const S=EXS();
@@ -917,11 +932,12 @@ function exportCSV(){
   yearsIn(rows).forEach(y=>{
     const ms=rows.filter(m=>m.month.startsWith(y));
     const curCount={};ms.forEach(m=>curCount[m.cur]=(curCount[m.cur]||0)+1);
-    const C=Object.keys(curCount).sort((a,b)=>curCount[b]-curCount[a])[0]||'';
+    Object.keys(curCount).sort((a,b)=>curCount[b]-curCount[a]).forEach(C=>{ // amounts in different currencies are never added together
     const same=ms.filter(m=>m.cur===C);
     const sum=k=>same.reduce((s,m)=>s+(k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)),0);
     lines.push([y,C,numOr0(sum('elec')),numOr0(sum('water')),numOr0(sum('gas')),numOr0(sum('net')),numOr0(sum('fuel')),numOr0(sum('food')),
       numOr0(sum('custom')),numOr0(same.reduce((s,m)=>s+total(m),0))].map(csvCell).join(','));
+    });
   });
   // UTF-8 BOM so Excel opens Arabic correctly
   const csv='\uFEFF'+lines.join('\r\n');
@@ -937,7 +953,7 @@ function printAnnual(){
   yearsIn(rows).forEach(y=>{
     const ms=rows.filter(m=>m.month.startsWith(y));
     const curCount={};ms.forEach(m=>curCount[m.cur]=(curCount[m.cur]||0)+1);
-    const C=Object.keys(curCount).sort((a,b)=>curCount[b]-curCount[a])[0]||'';
+    Object.keys(curCount).sort((a,b)=>curCount[b]-curCount[a]).forEach(C=>{ // amounts in different currencies are never added together
     const same=ms.filter(m=>m.cur===C);
     html+=`<section class="pr-year"><h2>${esc(S.annual)} ${esc(y)} · ${esc(C)}</h2>`;
     html+=`<table><thead><tr><th class="nm">${esc(S.month)}</th><th>${esc(STR[lang].elec)}</th><th>${esc(STR[lang].water)}</th><th>${esc(gasName())}</th><th>${esc(STR[lang].net)}</th><th>${esc(STR[lang].fuel)}</th><th>${esc(foodName())}</th><th>${esc(S.extra)}</th><th>${esc(S.total)}</th></tr></thead><tbody>`;
@@ -947,6 +963,7 @@ function printAnnual(){
     });
     const sum=k=>same.reduce((s,m)=>s+(k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)),0);
     html+=`</tbody><tfoot><tr><td class="nm">${esc(S.yearTot)}</td><td>${fmt(sum('elec'))}</td><td>${fmt(sum('water'))}</td><td>${fmt(sum('gas'))}</td><td>${fmt(sum('net'))}</td><td>${fmt(sum('fuel'))}</td><td>${fmt(sum('food'))}</td><td>${fmt(sum('custom'))}</td><td>${fmt(same.reduce((s,m)=>s+total(m),0))} ${esc(C)}</td></tr></tfoot></table></section>`;
+    });
   });
   html+=`<p class="pr-note">${esc(S.printed)}: ${esc(new Date().toLocaleDateString(STR[lang].loc))} · ${esc(S.note)}</p>`;
   html+=`<div class="pr-copy">${COPYRIGHT}</div>`;

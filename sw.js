@@ -1,5 +1,5 @@
 // مصاريفي — service worker: يخلي التطبيق يشتغل بدون نت ويرسل تذكير الشهر
-const CACHE='masareef-v7';
+const CACHE='masareef-v8';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
@@ -17,7 +17,7 @@ async function readState(){try{const c=await caches.open('masareef-state');const
 async function writeState(s){const c=await caches.open('masareef-state');await c.put('state',new Response(JSON.stringify(s)))}
 async function checkReminder(){
   const s=await readState();if(!s||!s.notif)return;
-  const now=new Date(),ym=now.toISOString().slice(0,7);
+  const now=new Date(),ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   if(now.getDate()<s.day||s.months.includes(ym)||s.lastNotified===ym)return;
   await self.registration.showNotification(s.title,{body:s.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'masareef-monthly',lang:s.lang,dir:s.dir});
   s.lastNotified=ym;await writeState(s);
