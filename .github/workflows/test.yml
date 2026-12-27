@@ -1,0 +1,20 @@
+name: Check the app
+on:
+  pull_request:
+  push:
+    branches: [gh-pages]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # This repository uses SHA-256 object names, which actions/checkout@v4 can't fetch; a plain clone can.
+      - run: |
+          git clone -q "https://github.com/$GITHUB_REPOSITORY" .
+          git fetch -q origin "$GITHUB_REF" && git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node tests/smoke.js
