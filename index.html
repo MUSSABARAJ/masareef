@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مصاريفي · Masareef</title>
+<title>مصاريفي: احسب فواتير البيت كل شهر مجاناً · Masareef</title>
 <meta name="theme-color" content="#0f1720">
-<meta name="description" content="تتبّع فواتير البيت الشهرية — بدون نت، وبياناتك على جهازك فقط">
+<meta name="description" content="تطبيق مجاني لحساب مصاريف البيت وفواتيره كل شهر: كهرباء، مياه، غاز، إنترنت، وقود ومقاضي. بيشتغل بدون نت وبدون تسجيل، وأرقامك بتضل على جهازك. Free monthly household bill tracker in 12 languages.">
+<link rel="canonical" href="https://mussabaraj.github.io/masareef/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"مصاريفي · Masareef","url":"https://mussabaraj.github.io/masareef/","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["ar","en","es","fr","pt","de","tr","ru","id","hi","ur","zh"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="وين راحت مصاريك بـ ٢٠٢٦؟">
 <meta property="og:description" content="سجّل فواتير البيت وشوف ملخص سنتك ببطاقات حلوة. مجاني، بدون تسجيل، وبياناتك على جهازك بس.">
@@ -110,6 +112,8 @@
   .gbar i.over{background:var(--warn)}
   .remind{background:#3a8ee61a;border:1px solid #3a8ee655;color:#cfe3ff;border-radius:12px;padding:11px 13px;font-size:.86rem;
         margin-bottom:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .remind.bad{background:#e8604c22;border-color:var(--warn);color:#ffe1db}
+  .remind.bad button{background:#c23f2c}
   .remind button{background:var(--acc2);color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
   .sgroup{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
   .sgroup h4{font-size:.95rem;margin-bottom:4px}
@@ -207,6 +211,7 @@
     <div class="saved" id="heroSaved"></div>
   </div>
 
+  <div id="saveBox" role="alert"></div>
   <div id="remindBox"></div>
   <div id="alertBox"></div>
   <div class="grid" id="catGrid"></div>
@@ -370,15 +375,24 @@ Object.keys(STR).forEach(k=>{const o=document.createElement('option');o.value=k;
 // Default currency for a first visit, from the phone's time zone.
 const TZCUR={'Asia/Riyadh':'SAR','Asia/Dubai':'AED','Asia/Kuwait':'KWD','Asia/Qatar':'QAR','Africa/Cairo':'EGP','Europe/London':'GBP','Europe/Istanbul':'TRY','Asia/Kolkata':'INR','Asia/Calcutta':'INR','Asia/Jakarta':'IDR','Asia/Makassar':'IDR','America/Sao_Paulo':'BRL','Europe/Moscow':'RUB','Asia/Karachi':'PKR','Asia/Shanghai':'CNY','Europe/Paris':'EUR','Europe/Berlin':'EUR','Europe/Madrid':'EUR','Europe/Rome':'EUR','Europe/Amsterdam':'EUR','Europe/Vienna':'EUR','Europe/Brussels':'EUR','America/New_York':'USD','America/Chicago':'USD','America/Denver':'USD','America/Los_Angeles':'USD'};
 function guessCur(){try{return TZCUR[Intl.DateTimeFormat().resolvedOptions().timeZone]||'JOD'}catch(e){return 'JOD'}}
-function load(){try{const d=JSON.parse(localStorage.getItem('masareef')||'[]');return Array.isArray(d)?d.map(m=>Object.assign({gas:0},m,{gas:+m.gas||0})):[]}catch(e){return []}}
-function save(d){try{localStorage.setItem('masareef',JSON.stringify(d))}catch(e){}}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem('masareef');const d=JSON.parse(raw||'[]');if(!Array.isArray(d))throw 0;return d.filter(m=>m&&m.month).map(m=>Object.assign({gas:0},m,{gas:+m.gas||0}))}
+  catch(e){try{if(raw)localStorage.setItem('masareef_damaged',raw)}catch(e2){}return []} // unreadable months are set aside, not overwritten by the next save
+}
+// The phone can refuse to save (storage full or blocked). Then the months live only in this open page, and the banner says so.
+let unsaved=false,setUnsaved=false;
+function store(key,v){try{localStorage.setItem(key,JSON.stringify(v));return true}catch(e){return false}}
+function save(d){unsaved=!store('masareef',d);return !unsaved}
+// Another open window may have saved since this one loaded: start every change from what is stored now.
+function refresh(){if(!unsaved)data=load()}
 let data=load();
 if(!data.length){inCur.value=guessCur();heroCur.textContent=inCur.value}
 
 function setLang(l){
   lang=l;const S=STR[l];
   document.documentElement.lang=l;document.documentElement.dir=S.dir;
-  document.getElementById('langSel').value=l;
+  document.getElementById('langSel').value=l;document.getElementById('langSel').setAttribute('aria-label',SAVE_TXT[l].lang);document.getElementById('setBtn').setAttribute('aria-label',(X[l]||X.en).set);
   appname.textContent=S.appname; t_total.textContent=S.total; t_trend.textContent=S.trend;
   t_foot.textContent=S.foot; t_addbtn.textContent=S.addbtn; t_sheet.textContent=S.sheet;
   t_sheethint.textContent=S.sheethint; t_month.textContent=S.month; t_curlbl.textContent=S.curlbl;
@@ -469,7 +483,7 @@ function fillMonth(ym){
 }
 function deleteMonth(){
   if(!delBtn.dataset.sure){delBtn.dataset.sure='1';delBtn.textContent=HIST[lang].sure;return}
-  data=data.filter(d=>d.month!==inMonth.value);save(data);syncSWState();render();closeSheet();
+  refresh();data=data.filter(d=>d.month!==inMonth.value);save(data);syncSWState();render();closeSheet();
 }
 function renderHistory(){
   histBox.innerHTML=data.length?`<div class="sec-title">${HIST[lang].title}</div><div class="hist">${data.slice().reverse().map(m=>
@@ -481,7 +495,7 @@ function saveMonth(){
   const ym=inMonth.value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)){inMonth.focus();inMonth.style.borderColor='var(--warn)';return}inMonth.style.borderColor='';
   const rec={month:ym,cur:inCur.value,elec:num('inElec'),water:num('inWater'),gas:num('inGas'),fuel:num('inFuel'),net:num('inNet'),food:num('inFood'),
     custom:{name:inCustomName.value.trim(),val:num('inCustomVal')}};
-  const i=data.findIndex(d=>d.month===ym);if(i>=0)data[i]=rec;else data.push(rec);
+  refresh();const i=data.findIndex(d=>d.month===ym);if(i>=0)data[i]=rec;else data.push(rec);
   save(data);syncSWState();render();closeSheet();
 }
 const DON={
@@ -741,6 +755,21 @@ const X={
  ur:{set:"ترتیبات",goalSec:"🎯 ہر مد کا بچت ہدف",goalHint:"ہر مد کی ماہانہ حد مقرر کریں — ایپ بچت کا حساب لگائے گی",remSec:"⏰ ماہانہ یاد دہانی",remDay:"ہر مہینے اس تاریخ کو یاد دلائیں",remCal:"📅 یاد دہانی کیلنڈر میں شامل کریں",remNotif:"🔔 اطلاعات آن کریں",remNotifOn:"🔔 اطلاعات آن ✓",notifNote:"ایپ انسٹال کرنے کے بعد Android (Chrome) پر اطلاعات چلتی ہیں۔ iPhone پر کیلنڈر استعمال کریں۔",notifNo:"آپ کا آلہ اطلاعات سپورٹ نہیں کرتا — کیلنڈر استعمال کریں۔",remBanner:m=>`${m} کے بل درج کرنے کا وقت`,remBtn:"ابھی درج کریں",notifBody:"اس مہینے کے بل درج کرنے کا وقت 🧾",dataSec:"💾 بیک اپ",exp:"⬇️ ڈیٹا برآمد",imp:"⬆️ فائل سے بحال",impOk:"بحال ہو گیا ✓",impBad:"غلط فائل",install:"📲 ایپ انسٹال کریں",ios:"iPhone پر: Safari میں کھولیں، شیئر ⬆️ پھر “ہوم اسکرین میں شامل کریں”۔",done:"ٹھیک",savedMonth:"اس مہینے کی بچت",savedAll:"کل بچت",over:"ہدف سے زیادہ",left:"ہدف سے کم",goalOf:"ہدف"},
  zh:{set:"设置",goalSec:"🎯 各项节省目标",goalHint:"为每一项设置每月上限 — 应用会计算你节省了多少",remSec:"⏰ 每月提醒",remDay:"每月提醒日期",remCal:"📅 添加提醒到手机日历",remNotif:"🔔 开启通知",remNotifOn:"🔔 通知已开启 ✓",notifNote:"安装应用后，通知可在 Android（Chrome）上使用。iPhone 请使用日历提醒。",notifNo:"你的设备不支持应用通知 — 请使用日历。",remBanner:m=>`该记录 ${m} 的账单了`,remBtn:"现在记录",notifBody:"该记录本月账单了 🧾",dataSec:"💾 备份",exp:"⬇️ 导出数据",imp:"⬆️ 从文件恢复",impOk:"已恢复 ✓",impBad:"文件无效",install:"📲 安装应用",ios:"iPhone：用 Safari 打开，点分享 ⬆️ 然后“添加到主屏幕”。",done:"完成",savedMonth:"本月节省",savedAll:"累计节省",over:"超出目标",left:"低于目标",goalOf:"目标"}
 };
+// Shown when the phone refuses to save, plus the name of the language list for screen readers
+const SAVE_TXT={
+ ar:{bad:"⚠️ ما انحفظ آخر تعديل: ذاكرة المتصفح مليانة أو مسكّرة. نزّل نسخة احتياطية قبل ما تسكّر الصفحة.",btn:"نزّل نسخة",lang:"اللغة"},
+ en:{bad:"⚠️ Your last change was not saved: browser storage is full or blocked. Download a backup before you close this page.",btn:"Download",lang:"Language"},
+ es:{bad:"⚠️ El último cambio no se guardó: el almacenamiento del navegador está lleno o bloqueado. Descarga una copia antes de cerrar la página.",btn:"Descargar",lang:"Idioma"},
+ fr:{bad:"⚠️ La dernière modification n'a pas été enregistrée : le stockage du navigateur est plein ou bloqué. Téléchargez une sauvegarde avant de fermer la page.",btn:"Télécharger",lang:"Langue"},
+ pt:{bad:"⚠️ A última alteração não foi salva: o armazenamento do navegador está cheio ou bloqueado. Baixe um backup antes de fechar a página.",btn:"Baixar",lang:"Idioma"},
+ de:{bad:"⚠️ Die letzte Änderung wurde nicht gespeichert: Der Browserspeicher ist voll oder gesperrt. Lade eine Sicherung herunter, bevor du die Seite schließt.",btn:"Herunterladen",lang:"Sprache"},
+ tr:{bad:"⚠️ Son değişiklik kaydedilmedi: tarayıcı depolaması dolu veya engelli. Sayfayı kapatmadan önce yedek indir.",btn:"İndir",lang:"Dil"},
+ ru:{bad:"⚠️ Последнее изменение не сохранено: память браузера заполнена или заблокирована. Скачайте копию, прежде чем закрыть страницу.",btn:"Скачать",lang:"Язык"},
+ id:{bad:"⚠️ Perubahan terakhir tidak tersimpan: penyimpanan browser penuh atau diblokir. Unduh cadangan sebelum menutup halaman ini.",btn:"Unduh",lang:"Bahasa"},
+ hi:{bad:"⚠️ आख़िरी बदलाव सेव नहीं हुआ: ब्राउज़र की स्टोरेज भरी है या बंद है। पेज बंद करने से पहले बैकअप डाउनलोड करें।",btn:"डाउनलोड",lang:"भाषा"},
+ ur:{bad:"⚠️ آخری تبدیلی محفوظ نہیں ہوئی: براؤزر کی اسٹوریج بھری ہوئی یا بند ہے۔ صفحہ بند کرنے سے پہلے بیک اپ ڈاؤن لوڈ کریں۔",btn:"ڈاؤن لوڈ",lang:"زبان"},
+ zh:{bad:"⚠️ 上次更改未保存：浏览器存储已满或被禁用。关闭页面前请先下载备份。",btn:"下载",lang:"语言"}
+};
 function T(){return X[lang]||X.en}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function localYM(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
@@ -752,7 +781,7 @@ const GKEYS=['elec','water','gas','net','fuel','food','custom'];
 function cleanSet(o){o=o||{};const goals={},g=o.goals||{},d=Math.floor(+o.remDay);
   GKEYS.forEach(k=>{const v=+g[k];if(v>0&&isFinite(v))goals[k]=v});return {goals,remDay:d>=1&&d<=28?d:DEF_SET.remDay,notif:o.notif===true}}
 function loadSet(){try{return cleanSet(JSON.parse(localStorage.getItem('masareef_set')||'{}'))}catch(e){return cleanSet()}}
-function saveSet(){try{localStorage.setItem('masareef_set',JSON.stringify(SET))}catch(e){};syncSWState()}
+function saveSet(){setUnsaved=!store('masareef_set',SET);syncSWState();return !setUnsaved}
 let SET=loadSet();
 function valOf(m,k){return k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)}
 // Savings for one month = sum over items with a goal and a recorded amount of (goal − amount)
@@ -773,6 +802,7 @@ function renderExtras(){
     const v=valOf(last,k),pct=Math.min(v/g,1)*100,over=v>g;
     card.insertAdjacentHTML('beforeend',`<div class="gbar"><i class="${over?'over':''}" style="width:${pct}%"></i></div><div class="sub">${v?(over?S.over+' '+fmt(v-g):S.left+' '+fmt(g-v)):S.goalOf+' '+fmt(g)}</div>`);
   });
+  saveBox.innerHTML=unsaved||setUnsaved?`<div class="remind bad"><span>${SAVE_TXT[lang].bad}</span><button onclick="exportData()">${SAVE_TXT[lang].btn}</button></div>`:'';
   // reminder banner: from the reminder day on, if this month isn't entered yet
   const now=new Date(),ym=localYM(now),due=now.getDate()>=SET.remDay&&!data.some(d=>d.month===ym);
   remindBox.innerHTML=due?`<div class="remind"><span>🧾 ${S.remBanner(monthName(ym))}</span><button onclick="openSheet()">${S.remBtn}</button></div>`:'';
@@ -799,8 +829,8 @@ function openSet(){
   ovSet.classList.add('show');
 }
 function closeSet(){ovSet.classList.remove('show')}
-function saveGoals(){goalList.querySelectorAll('input').forEach(i=>{const v=parseFloat(i.value);if(v>0)SET.goals[i.dataset.k]=v;else delete SET.goals[i.dataset.k]});saveSet();render()}
-function setRemDay(v){SET.remDay=+v||5;saveSet();render()}
+function saveGoals(){if(!setUnsaved)SET=loadSet();goalList.querySelectorAll('input').forEach(i=>{const v=parseFloat(i.value);if(v>0)SET.goals[i.dataset.k]=v;else delete SET.goals[i.dataset.k]});saveSet();render()}
+function setRemDay(v){if(!setUnsaved)SET=loadSet();SET.remDay=+v||5;saveSet();render()}
 
 // Calendar reminder: an .ics file with a monthly repeating event — works offline on iPhone and Android
 function downloadICS(){
@@ -847,8 +877,8 @@ function mergeMonths(rows){
 function importData(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.data))throw 0;
-      mergeMonths(o.data);save(data);if(o.settings){SET=cleanSet(o.settings);saveSet()}
-      render();alert(T().impOk)}catch(e){alert(T().impBad)}inp.value=''};
+      refresh();mergeMonths(o.data);let ok=save(data);if(o.settings){SET=cleanSet(o.settings);ok=saveSet()&&ok}
+      render();alert(ok?T().impOk:SAVE_TXT[lang].bad)}catch(e){alert(T().impBad)}inp.value=''};
   r.readAsText(f);
 }
 
@@ -917,7 +947,8 @@ function applyExportLabels(){
   const shareBtn=document.getElementById('t_sharemo');
   if(shareBtn)shareBtn.textContent=S.shareMo||EX.en.shareMo;
 }
-function csvCell(v){const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+// Text that starts like a formula gets a leading quote, so Excel shows it instead of running it
+function csvCell(v){let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 function numOr0(n){return Math.round((+n||0)*1000)/1000}
 function yearsIn(rows){return [...new Set(rows.map(m=>m.month.slice(0,4)))].sort()}
 function exportCSV(){
@@ -1053,6 +1084,12 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceW
 let startLang=(navigator.language||'ar').slice(0,2).toLowerCase();if(!STR[startLang])startLang='en';try{const s=localStorage.getItem('masareef_lang');if(s&&STR[s])startLang=s}catch(e){}
 setLang(startLang);
 syncSWState();
+// Another window of the app saved something: show it here too
+window.addEventListener('storage',e=>{
+  if(e.key==='masareef'||e.key===null)refresh();
+  if((e.key==='masareef_set'||e.key===null)&&!setUnsaved)SET=loadSet();
+  if(e.key===null||e.key==='masareef'||e.key==='masareef_set')render();
+});
 if(new URLSearchParams(location.search).has('add'))openSheet();
 </script>
 </body>
