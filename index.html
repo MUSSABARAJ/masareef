@@ -747,10 +747,13 @@ function localYM(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth
 
 // Settings: savings goals (monthly cap per item), reminder day, notifications on/off
 const DEF_SET={goals:{},remDay:5,notif:false};
-function loadSet(){try{return Object.assign({},DEF_SET,JSON.parse(localStorage.getItem('masareef_set')||'{}'))}catch(e){return Object.assign({},DEF_SET)}}
+const GKEYS=['elec','water','gas','net','fuel','food','custom'];
+// Settings come from storage or from a backup file someone else may have made: keep only known keys with valid numbers.
+function cleanSet(o){o=o||{};const goals={},g=o.goals||{},d=Math.floor(+o.remDay);
+  GKEYS.forEach(k=>{const v=+g[k];if(v>0&&isFinite(v))goals[k]=v});return {goals,remDay:d>=1&&d<=28?d:DEF_SET.remDay,notif:o.notif===true}}
+function loadSet(){try{return cleanSet(JSON.parse(localStorage.getItem('masareef_set')||'{}'))}catch(e){return cleanSet()}}
 function saveSet(){try{localStorage.setItem('masareef_set',JSON.stringify(SET))}catch(e){};syncSWState()}
 let SET=loadSet();
-const GKEYS=['elec','water','gas','net','fuel','food','custom'];
 function valOf(m,k){return k==='custom'?((m.custom&&m.custom.val)||0):(m[k]||0)}
 // Savings for one month = sum over items with a goal and a recorded amount of (goal − amount)
 function monthSaved(m){let s=0;GKEYS.forEach(k=>{const g=+SET.goals[k]||0,v=valOf(m,k);if(g>0&&v>0)s+=g-v});return s}
@@ -791,7 +794,7 @@ function openSet(){
   inRemDay.value=SET.remDay;
   const last=data[data.length-1],cur=last?last.cur:'';
   goalList.innerHTML=GKEYS.map(k=>{const nm=k==='custom'?((last&&last.custom&&last.custom.name)||STR[lang].customlbl):catName(k);
-    return `<div class="goalrow"><span class="nm"><span class="dot" style="background:${COLOR[k]}22;color:${COLOR[k]}">${ICON[k]}</span>${esc(nm)}</span><input type="number" inputmode="decimal" min="0" data-k="${k}" placeholder="— ${esc(cur)}" value="${SET.goals[k]||''}"></div>`}).join('');
+    return `<div class="goalrow"><span class="nm"><span class="dot" style="background:${COLOR[k]}22;color:${COLOR[k]}">${ICON[k]}</span>${esc(nm)}</span><input type="number" inputmode="decimal" min="0" data-k="${k}" placeholder="— ${esc(cur)}" value="${esc(SET.goals[k]||'')}"></div>`}).join('');
   updateInstallUI();
   ovSet.classList.add('show');
 }
@@ -844,7 +847,7 @@ function mergeMonths(rows){
 function importData(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.data))throw 0;
-      mergeMonths(o.data);save(data);if(o.settings){SET=Object.assign({},DEF_SET,o.settings);saveSet()}
+      mergeMonths(o.data);save(data);if(o.settings){SET=cleanSet(o.settings);saveSet()}
       render();alert(T().impOk)}catch(e){alert(T().impBad)}inp.value=''};
   r.readAsText(f);
 }
