@@ -41,6 +41,30 @@ const server = http.createServer((q, r) => {
   }
   await ctx.close();
 
+  // Amounts in Arabic digits are read, a doubtful one is asked about, and saved months open as they were
+  ctx = await browser.newContext({ locale: 'ar', viewport: { width: 390, height: 800 } });
+  const old = [{ month: '2026-09', cur: 'JOD', elec: 35.5, water: 0, gas: 7.125, fuel: 1250, net: 22, food: 0.5, custom: { name: 'جوال', val: 12 } }];
+  const e = await open(ctx, `if (!localStorage.masareef) localStorage.masareef = ${JSON.stringify(JSON.stringify(old))}`);
+  const all = () => e.evaluate(() => JSON.parse(localStorage.masareef));
+  await e.evaluate(() => openSheet('2026-09')); await e.click('#t_save');
+  assert.deepEqual(await all(), old, 'opening and saving an old month changes nothing');
+  await add(e, '2026-10', '١٬٢٣٤٫٥'); assert.equal((await all())[1].elec, 1234.5);
+  await e.evaluate(() => openSheet('2026-10')); await e.fill('#inWater', '0,500'); await e.fill('#inElec', '1,250'); await e.click('#t_save');
+  assert(await e.isVisible('#badamt')); assert.match(await e.innerText('#badamt'), /1250 \/ 1\.25/);
+  assert.equal((await all())[1].elec, 1234.5, 'nothing is saved while an amount is in doubt');
+  await e.fill('#inElec', '1250'); await e.click('#t_save'); assert.equal(await e.locator('#badamt').count(), 0);
+  assert.deepEqual([(await all())[1].elec, (await all())[1].water], [1250, 0.5]);
+  await e.click('#setBtn'); await e.fill('#goalList input', '٤٠'); await e.click('#t_done');
+  assert.equal(await e.evaluate(() => loadSet().goals.elec), 40);
+  await e.click('#setBtn'); await e.fill('#goalList input', 'abc'); await e.click('#t_done');
+  assert(await e.isVisible('#ovSet')); assert.equal(await e.evaluate(() => loadSet().goals.elec), 40, 'an unreadable goal keeps the saved one');
+  // Every field has a name for screen readers, in every language
+  for (const l of await e.$$eval('#langSel option', o => o.map(x => x.value))) {
+    await e.evaluate(x => { setLang(x); openSet(); }, l);
+    assert.deepEqual(await e.$$eval('input:not([type=file]),select', els => els.filter(i => !i.getAttribute('aria-label') && ![...i.labels].some(x => x.textContent.trim())).map(i => i.id || i.dataset.k)), [], 'fields without a name in ' + l);
+  }
+  await ctx.close();
+
   // The phone refuses to save: say so, and never say "restored"
   ctx = await browser.newContext({ locale: 'en', viewport: { width: 390, height: 800 } });
   const c = await open(ctx, () => { Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); }; });

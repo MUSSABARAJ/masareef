@@ -119,6 +119,7 @@
   .sgroup h4{font-size:.95rem;margin-bottom:4px}
   .sbtn{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;
         font-size:.92rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
+  .badamt{color:#ff9d8c;font-size:.82rem;margin:6px 0 9px}
   .note{color:var(--mut);font-size:.76rem;margin-top:6px}
   .goalrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
   .goalrow span.nm{flex:1;font-size:.88rem;display:flex;align-items:center;gap:8px}
@@ -240,8 +241,8 @@
     <div class="hint" id="t_sheethint">دخّل المبالغ اللي دفعتها</div>
     <div class="field">
       <div class="row2">
-        <div><label id="t_month">الشهر</label><input type="month" id="inMonth" onchange="fillMonth(this.value)"></div>
-        <div><label id="t_curlbl">العملة</label>
+        <div><label id="t_month" for="inMonth">الشهر</label><input type="month" id="inMonth" onchange="fillMonth(this.value)"></div>
+        <div><label id="t_curlbl" for="inCur">العملة</label>
           <select id="inCur" onchange="fillBillHints()">
             <option>JOD</option><option>SAR</option><option>AED</option><option>KWD</option>
             <option>QAR</option><option>EGP</option><option>USD</option><option>EUR</option>
@@ -251,17 +252,17 @@
         </div>
       </div>
     </div>
-    <div class="field"><label><span class="dot" style="background:#f5b30122;color:var(--elec)">⚡</span><span id="t_elec">كهرباء</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inElec" placeholder="35"></div>
-    <div class="field"><label><span class="dot" style="background:#3a8ee622;color:var(--water)">💧</span><span id="t_water">مياه</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inWater" placeholder="12"></div>
-    <div class="field"><label><span class="dot" style="background:#f08a2422;color:var(--gas)">🔥</span><span id="t_gas">غاز</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inGas" placeholder="7"></div>
-    <div class="field"><label><span class="dot" style="background:#28c0a822;color:var(--net)">🌐</span><span id="t_net">إنترنت</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inNet" placeholder="22"></div>
-    <div class="field"><label><span class="dot" style="background:#e8604c22;color:var(--fuel)">⛽</span><span id="t_fuel">وقود</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inFuel" placeholder="60"></div>
-    <div class="field"><label><span class="dot" style="background:#6cc24a22;color:var(--food)">🛒</span><span id="t_food">مقاضي البيت</span></label><input type="number" inputmode="decimal" min="0" step="0.01" id="inFood" placeholder="220"></div>
+    <div class="field"><label for="inElec"><span class="dot" style="background:#f5b30122;color:var(--elec)" aria-hidden="true">⚡</span><span id="t_elec">كهرباء</span></label><input type="text" inputmode="decimal" autocomplete="off" id="inElec" placeholder="35"></div>
+    <div class="field"><label for="inWater"><span class="dot" style="background:#3a8ee622;color:var(--water)" aria-hidden="true">💧</span><span id="t_water">مياه</span></label><input type="text" inputmode="decimal" autocomplete="off" id="inWater" placeholder="12"></div>
+    <div class="field"><label for="inGas"><span class="dot" style="background:#f08a2422;color:var(--gas)" aria-hidden="true">🔥</span><span id="t_gas">غاز</span></label><input type="text" inputmode="decimal" autocomplete="off" id="inGas" placeholder="7"></div>
+    <div class="field"><label for="inNet"><span class="dot" style="background:#28c0a822;color:var(--net)" aria-hidden="true">🌐</span><span id="t_net">إنترنت</span></label><input type="text" inputmode="decimal" autocomplete="off" id="inNet" placeholder="22"></div>
+    <div class="field"><label for="inFuel"><span class="dot" style="background:#e8604c22;color:var(--fuel)" aria-hidden="true">⛽</span><span id="t_fuel">وقود</span></label><input type="text" inputmode="decimal" autocomplete="off" id="inFuel" placeholder="60"></div>
+    <div class="field"><label for="inFood"><span class="dot" style="background:#6cc24a22;color:var(--food)" aria-hidden="true">🛒</span><span id="t_food">مقاضي البيت</span></label><input type="text" inputmode="decimal" autocomplete="off" id="inFood" placeholder="220"></div>
     <div class="field">
-      <label><span class="dot" style="background:#a56cf022;color:var(--custom)">➕</span><span id="t_customlbl">بند إضافي (اختياري)</span></label>
+      <label for="inCustomName"><span class="dot" style="background:#a56cf022;color:var(--custom)" aria-hidden="true">➕</span><span id="t_customlbl">بند إضافي (اختياري)</span></label>
       <div class="row2">
         <input type="text" id="inCustomName" placeholder="جوال / مدرسة / إيجار...">
-        <input type="number" inputmode="decimal" min="0" step="0.01" id="inCustomVal" placeholder="0">
+        <input type="text" inputmode="decimal" autocomplete="off" id="inCustomVal" aria-label="بند إضافي: المبلغ" placeholder="0">
       </div>
     </div>
     <button class="save" onclick="saveMonth()" id="t_save">حفظ</button>
@@ -283,7 +284,7 @@
 <div class="yr" id="yr">
   <div class="yr-top">
     <div class="yr-prog" id="yrProg"></div>
-    <div class="yr-bar"><select id="yrYear" onchange="yrPickYear(this.value)"></select><span class="yr-tag" id="yrTag" style="display:none"></span><button class="yr-x" onclick="closeYear()">×</button></div>
+    <div class="yr-bar"><select id="yrYear" aria-label="ملخص سنتك" onchange="yrPickYear(this.value)"></select><span class="yr-tag" id="yrTag" style="display:none"></span><button class="yr-x" onclick="closeYear()">×</button></div>
     <div class="yr-toast" id="yrToast"></div>
   </div>
   <div class="yr-stage" id="yrStage">
@@ -315,7 +316,7 @@
 
     <div class="sgroup">
       <h4 id="t_remSec"></h4>
-      <div class="field"><label id="t_remDay"></label><select id="inRemDay" onchange="setRemDay(this.value)"></select></div>
+      <div class="field"><label id="t_remDay" for="inRemDay"></label><select id="inRemDay" onchange="setRemDay(this.value)"></select></div>
       <button class="sbtn" id="t_remCal" onclick="downloadICS()"></button>
       <button class="sbtn" id="t_remNotif" onclick="enableNotif()"></button>
       <div class="note" id="t_notifNote"></div>
@@ -328,7 +329,7 @@
       <button class="sbtn" id="t_pdf" onclick="printAnnual()">🖨️ اطبع ملخص السنة</button>
       <input type="file" id="inImport" accept="application/json,.json" style="display:none" onchange="importData(this)">
     </div>
-    <button class="save" id="t_done" onclick="saveGoals();closeSet()"></button>
+    <button class="save" id="t_done" onclick="if(saveGoals())closeSet()"></button>
   </div>
 </div>
 
@@ -399,9 +400,9 @@ function setLang(l){
   t_elec.textContent=S.elec; t_water.textContent=S.water; t_gas.textContent=gasName(); t_fuel.textContent=S.fuel; t_net.textContent=S.net;
   t_food.textContent=foodName();
   fillBillHints();
-  t_customlbl.textContent=S.customlbl; t_save.textContent=S.save; inCustomName.placeholder=S.customph;
+  t_customlbl.textContent=S.customlbl; inCustomVal.setAttribute('aria-label',S.customlbl+': '+AMT[l][0]); t_save.textContent=S.save; inCustomName.placeholder=S.customph;
   t_donbtn.textContent=(DON[l]||DON.en).btn;
-  yrBtn.textContent=(YR[l]||YR.en).btn;
+  yrBtn.textContent=(YR[l]||YR.en).btn; yrYear.setAttribute('aria-label',(YR[l]||YR.en).introK);
   if(typeof applyExportLabels==='function')applyExportLabels();
   if(document.getElementById('yr').classList.contains('show'))yrBuildYears();
   try{localStorage.setItem('masareef_lang',l)}catch(e){}
@@ -473,6 +474,7 @@ function openSheet(ym){
 }
 // Show what is already saved for the chosen month, so saving never blanks an older month
 function fillMonth(ym){
+  clearBad();
   const ex=data.find(d=>d.month===ym);
   if(ex){inElec.value=ex.elec||'';inWater.value=ex.water||'';inGas.value=ex.gas||'';inFuel.value=ex.fuel||'';inNet.value=ex.net||'';inFood.value=ex.food||'';
     inCur.value=ex.cur;inCustomName.value=ex.custom?ex.custom.name:'';inCustomVal.value=ex.custom?ex.custom.val:''}
@@ -490,11 +492,44 @@ function renderHistory(){
     `<button onclick="openSheet('${esc(m.month)}')"><span>${esc(monthName(m.month))}</span><b>${fmt(total(m))} ${esc(m.cur)}</b><i>${HIST[lang].edit}</i></button>`).join('')}</div>`:'';
 }
 function closeSheet(){ov.classList.remove('show')}
-function num(id){const v=parseFloat(document.getElementById(id).value);return v>0?v:0}
+// Reads an amount in English or Arabic digits. Returns {v}, or {ask} with ways to write it when it is not one clear amount.
+function readAmount(text){
+  let s=String(text).replace(/[\u200e\u200f\u061c]/g,'').trim();
+  if(!s)return{v:0};
+  if(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)&&isFinite(s))return{v:+s}; // what the phone's number box gave before
+  s=s.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/[٬،]/g,',');
+  const both=s.includes(',')&&s.includes('.'),dec=s.includes('٫')?'٫':both?(s.lastIndexOf(',')>s.lastIndexOf('.')?',':'.'):'';
+  const at=dec?s.lastIndexOf(dec):s.length,whole=s.slice(0,at),part=s.slice(at+1);
+  const groups=w=>/^[1-9]\d{0,2}(,\d{3})+$/.test(w)||/^[1-9]\d{0,2}(\.\d{3})+$/.test(w);
+  if(dec){
+    if(/^\d{0,3}$/.test(part)&&(/^\d*$/.test(whole)&&(whole||part)||groups(whole)&&!whole.includes(dec)))return{v:+(whole.replace(/[.,]/g,'')+'.'+(part||0))};
+    return{ask:['12.5']};
+  }
+  if(/^\d+$/.test(s))return{v:+s};
+  const m=/^(\d*)[.,](\d{0,3})$/.exec(s);
+  if(m&&(m[1]||m[2]))return m[2].length===3&&/^[1-9]\d{0,2}$/.test(m[1])?{ask:[m[1]+m[2],m[1]+'.'+m[2].replace(/0{1,2}$/,'')]}:{v:+((m[1]||0)+'.'+(m[2]||0))};
+  return groups(s)?{v:+s.replace(/[.,]/g,'')}:{ask:['12.5']};
+}
+// "Amount", and what to say when an amount can't be read
+const AMT={ar:['المبلغ','اكتب المبلغ هيك:'],en:['amount','Write the amount like this:'],es:['importe','Escribe el importe así:'],fr:['montant','Écrivez le montant ainsi :'],pt:['valor','Escreva o valor assim:'],de:['Betrag','Schreibe den Betrag so:'],tr:['tutar','Tutarı şöyle yaz:'],ru:['сумма','Введите сумму так:'],hi:['राशि','राशि ऐसे लिखें:'],id:['jumlah','Tulis jumlahnya seperti ini:'],ur:['رقم','رقم اس طرح لکھیں:'],zh:['金额','请这样填写金额：']};
+function clearBad(){
+  document.querySelectorAll('.badamt').forEach(x=>x.remove());
+  document.querySelectorAll('[aria-invalid]').forEach(i=>{i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby');i.style.borderColor=''});
+}
+// Amounts of these fields in order, or null after pointing at the first one that can't be read. Nothing is saved then.
+function amounts(inputs){
+  clearBad();
+  const read=inputs.map(i=>readAmount(i.value)),k=read.findIndex(a=>a.ask);
+  if(k<0)return read.map(a=>a.v);
+  const i=inputs[k],n=document.createElement('div');n.className='badamt';n.id='badamt';n.setAttribute('role','alert');
+  n.innerHTML=`${AMT[lang][1]} <bdi dir="ltr">${read[k].ask.join(' / ')}</bdi>`;
+  (i.closest('.row2,.goalrow')||i).after(n);i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby','badamt');i.style.borderColor='var(--warn)';i.focus();
+  return null;
+}
 function saveMonth(){
   const ym=inMonth.value;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)){inMonth.focus();inMonth.style.borderColor='var(--warn)';return}inMonth.style.borderColor='';
-  const rec={month:ym,cur:inCur.value,elec:num('inElec'),water:num('inWater'),gas:num('inGas'),fuel:num('inFuel'),net:num('inNet'),food:num('inFood'),
-    custom:{name:inCustomName.value.trim(),val:num('inCustomVal')}};
+  const a=amounts([inElec,inWater,inGas,inNet,inFuel,inFood,inCustomVal]);if(!a)return;
+  const [elec,water,gas,net,fuel,food,val]=a,rec={month:ym,cur:inCur.value,elec,water,gas,fuel,net,food,custom:{name:inCustomName.value.trim(),val}};
   refresh();const i=data.findIndex(d=>d.month===ym);if(i>=0)data[i]=rec;else data.push(rec);
   save(data);syncSWState();render();closeSheet();
 }
@@ -824,12 +859,16 @@ function openSet(){
   inRemDay.value=SET.remDay;
   const last=data[data.length-1],cur=last?last.cur:'';
   goalList.innerHTML=GKEYS.map(k=>{const nm=k==='custom'?((last&&last.custom&&last.custom.name)||STR[lang].customlbl):catName(k);
-    return `<div class="goalrow"><span class="nm"><span class="dot" style="background:${COLOR[k]}22;color:${COLOR[k]}">${ICON[k]}</span>${esc(nm)}</span><input type="number" inputmode="decimal" min="0" data-k="${k}" placeholder="— ${esc(cur)}" value="${esc(SET.goals[k]||'')}"></div>`}).join('');
+    return `<div class="goalrow"><span class="nm"><span class="dot" aria-hidden="true" style="background:${COLOR[k]}22;color:${COLOR[k]}">${ICON[k]}</span>${esc(nm)}</span><input type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(S.goalSec)}: ${esc(nm)}" data-k="${k}" placeholder="— ${esc(cur)}" value="${esc(SET.goals[k]||'')}"></div>`}).join('');
   updateInstallUI();
   ovSet.classList.add('show');
 }
 function closeSet(){ovSet.classList.remove('show')}
-function saveGoals(){if(!setUnsaved)SET=loadSet();goalList.querySelectorAll('input').forEach(i=>{const v=parseFloat(i.value);if(v>0)SET.goals[i.dataset.k]=v;else delete SET.goals[i.dataset.k]});saveSet();render()}
+// False when an amount can't be read, so the sheet stays open and the saved goals stay as they were
+function saveGoals(){
+  const fields=[...goalList.querySelectorAll('input')],a=amounts(fields);if(!a)return false;
+  if(!setUnsaved)SET=loadSet();fields.forEach((i,k)=>{if(a[k]>0)SET.goals[i.dataset.k]=a[k];else delete SET.goals[i.dataset.k]});saveSet();render();return true;
+}
 function setRemDay(v){if(!setUnsaved)SET=loadSet();SET.remDay=+v||5;saveSet();render()}
 
 // Calendar reminder: an .ics file with a monthly repeating event — works offline on iPhone and Android
